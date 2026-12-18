@@ -183,18 +183,18 @@ header .note-fold>summary{color:#d8cfbc}header .note-fold[open]>summary{color:#f
 .param-handle:active{cursor:grabbing}
 .param-handle.ns{cursor:ns-resize}.param-handle.ew{cursor:ew-resize}.param-handle.nwse{cursor:nwse-resize}
 .param-leader{stroke:#8a5a12;stroke-width:.3;stroke-dasharray:1.6 1.2;pointer-events:none}
-.param-box{font-family:"Noto Sans TC",system-ui,sans-serif;background:rgba(255,253,247,.97);border:2px solid #8a5a12;border-radius:.4em;padding:.32em .42em;box-shadow:0 .12em .45em rgba(23,21,18,.22);line-height:1.25;cursor:text;pointer-events:auto}
+.param-box{font-family:"Noto Sans TC",system-ui,sans-serif;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;line-height:1.25;cursor:text;pointer-events:auto}
 .param-box label{display:block;font-weight:700;color:#6b4708;margin:0 0 .15em;white-space:nowrap}
 .param-box .param-row{display:flex;align-items:center;gap:.25em}
-.param-box input{width:100%;min-width:0;padding:.22em .32em;border:2px solid #c9b98a;background:#fff;color:#171512;border-radius:.28em;cursor:text;font-weight:800;text-align:center;outline:none}.param-box input:focus{border-color:#ff1a1a;box-shadow:0 0 0 .16em rgba(255,26,26,.28);color:#c40000}
+.param-box input{width:100%;min-width:0;padding:0;border:0;background:transparent;color:#000;border-radius:0;cursor:text;font-weight:400;text-align:center;outline:none}.param-box input:focus{box-shadow:inset 0 -1px 0 #000;color:#000}
 .param-box .param-unit{color:#6b4708;white-space:nowrap}
 /* 尺寸只顯示在刀模圖 CAD 標尺寸的地方（Lai 2026-12-18：紅色連動尺寸圖框不用，改也是在改的地方） */
 .preview-wrap{position:relative}
 .param-leader.active{stroke:#b00000;stroke-width:.4}
 .param-handle.active{fill:#fff;stroke:#b00000;stroke-width:.6}
-.param-box.active{border-color:#ff1a1a;color:#c40000;box-shadow:0 0 .55em rgba(255,0,0,.65)}
-.param-box.active label,.param-box.active .param-unit{color:#ff0000}
-.param-box.active input{border-color:#ff1a1a;color:#c40000;font-weight:800}
+.param-box.active{color:#000;box-shadow:none}
+.param-box.active label,.param-box.active .param-unit{color:#000}
+.param-box.active input{color:#000;font-weight:400;box-shadow:inset 0 -1px 0 #b00000}
 /* 線段旁亮紅尺寸（Lai 2026-12-18：顯示在這個地方，所看到就是所修改的） */
 .seg-dim{stroke:#000;stroke-width:.28;pointer-events:none}
 .seg-dim.ext{stroke-width:.22;stroke-dasharray:none;opacity:.75}
@@ -202,29 +202,34 @@ header .note-fold>summary{color:#d8cfbc}header .note-fold[open]>summary{color:#f
 .seg-dim-label{fill:#000;font-weight:400;paint-order:stroke;stroke:#fff;stroke-width:.7;pointer-events:none;font-family:"Noto Sans TC",system-ui,sans-serif}
 .seg-total{stroke:#000;stroke-width:.35;pointer-events:none}
 .seg-total-label{fill:#000;font-weight:400;paint-order:stroke;stroke:#fff;stroke-width:.8;pointer-events:none;font-family:"Noto Sans TC",system-ui,sans-serif}
-.seg-param-box{font-family:"Noto Sans TC",system-ui,sans-serif;background:rgba(255,255,255,.95);border:1px solid #ff1a1a;border-radius:.25em;padding:0 .22em;box-shadow:0 0 .25em rgba(255,0,0,.35);line-height:1;cursor:text;pointer-events:auto;height:100%;display:flex;align-items:center;overflow:visible}
+.seg-param-box{font-family:"Noto Sans TC",system-ui,sans-serif;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;line-height:1;cursor:text;pointer-events:auto;height:100%;display:flex;align-items:center;overflow:visible}
 .seg-param-box .param-row{display:flex;align-items:center;gap:.12em;width:100%}
-.seg-param-box input{font-size:1em;flex:1 1 auto;width:auto;min-width:0;height:auto;padding:.12em 0;border:0;background:transparent;color:#c40000;border-radius:.2em;cursor:text;font-weight:700;text-align:center;outline:none;-moz-appearance:textfield;appearance:textfield}
+.seg-param-box input{font-size:1em;flex:1 1 auto;width:auto;min-width:0;height:auto;padding:0;border:0;background:transparent;color:#000;border-radius:0;cursor:text;font-weight:400;text-align:center;outline:none;-moz-appearance:textfield;appearance:textfield}
 .seg-param-box input::-webkit-outer-spin-button,.seg-param-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.seg-param-box input:focus{background:#fff1f1;box-shadow:inset 0 0 0 2px #ff1a1a}
-.seg-param-box .param-unit{color:#ff0000;font-weight:600;font-size:.8em;white-space:nowrap;flex:0 0 auto}
-.seg-param-box.active{box-shadow:0 0 .45em rgba(255,0,0,.8)}
+.seg-param-box input:focus{background:transparent;box-shadow:inset 0 -1px 0 #000}
+.seg-param-box .param-unit{color:#000;font-weight:400;font-size:.8em;white-space:nowrap;flex:0 0 auto}
+.seg-param-box.active{box-shadow:none}.seg-param-box.active input{box-shadow:inset 0 -1px 0 #b00000}
 /* 圖上參數框改 HTML overlay 固定 px（Lai 2026-12-18：填15只看到一個數字）：
    foreignObject 內 CSS px=SVG單位被縮放，且全域 input padding clamp 把數字擠掉；
    overlay 用固定 104x36px、18px 字，15/27.8 完整顯示可填，不隨刀模縮放裁切 */
 #preview,#preview2{position:relative}
 .param-overlay-layer{position:absolute;inset:0;pointer-events:none;z-index:5}
-.param-handle{touch-action:none;cursor:grab}.html-param-box{touch-action:none;position:absolute;transform:translate(-50%,-50%);width:58px;height:22px;display:flex;align-items:center;gap:0;background:rgba(255,255,255,.92);border:1px solid #000;border-radius:0;padding:0;box-shadow:none;pointer-events:auto;box-sizing:border-box;overflow:hidden}
-.html-param-box input{flex:1 1 auto;width:100%;min-width:0;height:22px;line-height:22px;padding:0!important;margin:0;border:0!important;background:transparent;color:#000;font-size:13px!important;font-weight:400;text-align:center;outline:none;-moz-appearance:textfield;appearance:textfield;box-sizing:border-box}
+/* 主面板標籤固定螢幕字級（Lai 2026-12-19 B01主圖背面正面側面字太小）：
+   正面/側面/背面/上蓋/下蓋改 HTML overlay，32px粗體不隨SVG縮小；下載檔仍是SVG TEXT圖層 */
+.panel-label-layer{position:absolute;inset:0;pointer-events:none;z-index:4}
+.panel-label{position:absolute;transform:translate(-50%,-50%);font-size:32px;font-weight:800;letter-spacing:.08em;color:#171512;white-space:nowrap;line-height:1;text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 3px #fff;font-family:"Noto Sans TC",system-ui,sans-serif}
+@media(max-width:640px){.panel-label{font-size:20px}}
+.param-handle{touch-action:none;cursor:grab}.html-param-box{touch-action:none;position:absolute;transform:translate(-50%,-50%);width:58px;height:22px;display:flex;align-items:center;gap:0;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;pointer-events:auto;box-sizing:border-box;overflow:hidden}
+.html-param-box input{flex:1 1 auto;width:100%;min-width:0;height:22px;line-height:22px;padding:0!important;margin:0;border:0!important;background:transparent;color:#000;font-size:13px!important;font-weight:400;text-align:center;outline:none;-moz-appearance:textfield;appearance:textfield;box-sizing:border-box;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
 .html-param-box input::selection{background:#ffd6d6;color:#8f0000}
 .html-param-box input::-webkit-outer-spin-button,.html-param-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.html-param-box input:focus{background:#fff8d6}
-.html-param-box .param-unit{color:#000;font-weight:400;font-size:11px;white-space:nowrap;flex:0 0 auto}
-.html-param-box.active{border-color:#b00000;box-shadow:none}
-.html-param-box.cad{width:52px;height:20px;border-width:1px;background:rgba(255,255,255,.92)}
+.html-param-box input:focus{background:transparent;box-shadow:inset 0 -1px 0 #000}
+.html-param-box .param-unit{color:#000;font-weight:400;font-size:11px;white-space:nowrap;flex:0 0 auto;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.html-param-box.active{box-shadow:none}.html-param-box.active input{box-shadow:inset 0 -1px 0 #b00000}
+.html-param-box.cad{width:52px;height:20px;border:0;background:transparent}
 .html-param-box.cad input{height:20px;line-height:20px;font-size:12px!important;color:#000}
 .html-param-box.cad.active input{color:#b00000}
-.html-param-box .param-prefix{color:#000;font-weight:400;font-size:12px;flex:0 0 auto;padding-left:3px}
+.html-param-box .param-prefix{color:#000;font-weight:400;font-size:12px;flex:0 0 auto;padding-left:3px;text-shadow:0 0 3px #fff,0 0 3px #fff}
 /* 工作流程步驟（Lai 2026-12-18：1填商品長寬高，2圖上拖拉進階調整） */
 .step-badge{display:inline-flex;align-items:center;gap:.35em;background:#171512;color:#f7f3ea;border-radius:999px;padding:.18em .65em;font-size:.72em;font-weight:800;letter-spacing:.04em;white-space:nowrap}
 .step-badge.step2{background:#8a5a12}
@@ -234,10 +239,20 @@ header .note-fold>summary{color:#d8cfbc}header .note-fold[open]>summary{color:#f
 .workflow-strip .wf{display:inline-flex;align-items:center;gap:8px;background:#fffdf7;border:1px solid var(--line);padding:7px 10px;line-height:1.4}
 .workflow-strip .wf b{white-space:nowrap}
 .workflow-strip .wf-arrow{color:#8a5a12;font-weight:800}
+/* A4列印討論圖（Lai 2026-12-19：尺寸好了直接印A4討論）：一頁黑白刀模圖+CAD尺寸+標題欄 */
+#printSheet{display:none}
+@media print{
+ html,body{margin:0!important;padding:0!important;height:auto!important;background:#fff!important}
+ body>*{display:none!important}
+ #printSheet{display:block!important;color:#000;background:#fff;font-family:"Noto Sans TC",system-ui,sans-serif;break-inside:avoid;page-break-inside:avoid;overflow:hidden}
+ #printSheet .print-cap{font-size:11pt;line-height:1.4;margin:0 0 3mm}
+ #printSheet .print-cap b{font-size:13pt}
+ #printSheet svg{display:block;margin:0 auto}
+}
 </style></head><body>
 <header><h1>薄紙盒刀模產生器</h1>
 <details class="note-fold"><summary>說明：工具用途與尺寸定義（點開）</summary><p>給薄紙、卡紙、包裝紙用，不是雷射板材。板材靠指接榫與切縫補償；薄紙靠摺線、黏貼邊、插舌與防塵翼。這裡直接產生刀模展開圖：切割線、摺線、出血、黏貼邊、絲向，刀模圖照 CAD 工業標準畫：黑白線條、圖層分 CUT（切割）／CREASE（摺線）／BLEED（出血）／GLUE（黏貼邊）／DIM（尺寸標註），附整體與分段尺寸標註、圖框與標題欄，輸出 SVG / DXF / PDF（mm，100% 尺寸）。所有尺寸欄位都標單位，可切換 <b>mm（公釐）／cm（公分）</b> 填寫（1 cm = 10 mm），下載的 SVG／DXF／PDF 永遠是實際 mm。尺寸先選單位，再選<b>內徑</b>或<b>外徑</b>；預計都用<b>內徑＝商品尺寸／要裝商品的尺寸</b>填，外徑是含紙厚、盒子最外面的尺寸，系統自動換算紙厚。<br><b>本工具專給 iPaper 與 Beambox 用；Templatemaker 只參考成熟幾何，不是照抄其尺寸定義。</b><b>iPaper 生產機：FLUX Beambox（CO2 40W，工作區 400×375mm，Beam Studio／LightBurn，SVG／DXF／PDF）。</b>下方有 Beambox 生產模式：工作區檢查、排版、切縫補償、摺線刻痕分層。</p></details></header>
-<div class="board-toolbar"><span class="bt-title">工作流程</span><small class="workflow-strip"><span class="wf"><b>① 第一步：商品尺寸</b><span>填要裝商品的長／寬／高（A04），刀模圖即時出來</span></span><span class="wf-arrow">→</span><span class="wf"><b>② 第二步：圖上進階調整</b><span>在 B04／B01 圖上拖金色圓點，調 R 角、黏貼邊多一點／少一點、防塵翼多一點／少一點</span></span><span>拼圖格可拖移重排；每格右邊／右下角可拖拉放大縮小，自動吸附 1–12 欄，雙擊右邊填滿 12 欄；長說明都已內折，點開才看。</span></small><button type="button" id="resetLayout">重置預設排列</button></div>
+<div class="board-toolbar"><span class="bt-title">工作流程</span><small class="workflow-strip"><span class="wf"><b>① 第一步：商品尺寸</b><span>填要裝商品的長／寬／高（A04），刀模圖即時出來</span></span><span class="wf-arrow">→</span><span class="wf"><b>② 第二步：圖上進階調整</b><span>在 B04／B01 圖上拖金色圓點，調 R 角、黏貼邊多一點／少一點、防塵翼多一點／少一點</span></span><span class="wf-arrow">→</span><span class="wf"><b>③ 第三步：下載刀模</b><span>確定圖後在 B04 右邊 A09 下載 SVG／DXF／PDF</span></span><span>拼圖格可拖移重排；每格右邊／右下角可拖拉放大縮小，自動吸附 1–12 欄，雙擊右邊填滿 12 欄；長說明都已內折，點開才看。</span></small><button type="button" id="resetLayout">重置預設排列</button></div>
 <main class="board" id="tileBoard">
 <section class="card layout-col">
 <div class="panel" id="panel-a01"><h2 class="panel-title"><span class="panel-code">A01</span>盒型</h2>
@@ -325,12 +340,13 @@ header .note-fold>summary{color:#d8cfbc}header .note-fold[open]>summary{color:#f
 <div class="actions"><button id="dlSheetSvg" class="alt">下載紙張排模 SVG（排滿一張）</button></div>
 <details class="note-fold"><summary>說明：紙張排模與絲向（點開）</summary><p><small>目前是格狀排模、不是緊湊 nesting（Beam Studio 裡有排模，要緊湊在那邊排）；排模不旋轉刀模（保絲向）；紙轉直／橫，絲向跟著紙轉，買紙時確認絲向。下載的排模 SVG 是生產線（CUT 紅／SCORE 藍），匯入 Beam Studio 選 Layer 保留圖層名。</small></p></details>
 </div>
-<div class="panel" id="panel-a09"><h2 class="panel-title"><span class="panel-code">A09</span>下載刀模</h2>
+<div class="panel" id="panel-a09"><h2 class="panel-title"><span class="panel-code">A09</span><span class="step-badge step2">③ 確定圖後</span>下載刀模</h2><p class="step-note">圖確定了就在這裡下載，不用再往下找；A09 預設排在 B04 刀模圖右邊。</p>
 <div class="actions">
 <button id="dlSvg">下載 SVG 刀模</button>
 <button id="dlDxf" class="alt">下載 DXF 刀模</button>
 <button id="dlPdf" class="alt">下載 PDF 刀模</button>
-</div>
+<button id="printA4" class="alt">列印 A4 討論圖</button>
+</div><p><small>列印 A4 討論圖：一頁黑白刀模圖＋CAD 尺寸標註＋標題欄，自動依圖面選 A4 直／橫向；圖比 A4 大會等比例縮小並標明縮放比例，討論看尺寸數字為準。生產請用 SVG／DXF／Beambox 檔（實際 mm）。</small></p>
 <label>SVG／DXF 參考圖層 TEXT＋DIM（標籤、尺寸標註、圖框、標題欄）</label>
 <select id="labelLayer"><option value="text" selected>預設保留 TEXT 中英文說明圖層（灰色，可見）：Beam Studio 看得到圖層，雷射前點眼睛關掉就不加工；DIM 隱藏</option><option value="off">關閉：TEXT 中英文說明＋DIM 都隱藏，Beambox 匯入不加工（但 Beam Studio 會丟掉隱藏圖層、看不到說明）</option><option value="on">顯示 TEXT 中英文說明＋DIM 尺寸標註（看圖用，雷射前請在 Beam Studio 關掉 TEXT／DIM）</option></select>
 <details class="note-fold"><summary>說明：SVG／DXF／PDF 圖層與 Beam Studio 匯入（點開）</summary><p><small>SVG / DXF / PDF 都是實際 mm。下載 SVG 說明文字是中英文雙語（正面 FRONT／側面 SIDE／黏貼邊 GLUE…），全部獨立放在 TEXT 灰色圖層；DXF／PDF 因字型限制標籤仍英文。<b>匯入 Beam Studio 跳出分層方式時，請選「Layer（圖層）」，不要選「Color（顏色）」</b>：選 Layer 圖層名稱會保留 <b>CUT／CREASE／BLEED／GLUE／DIM／TEXT</b>（例如橘色那層顯示 GLUE，不會變 #FF8000）；選 Color，Beam Studio 會用色碼當圖層名（#FF0000=CUT、#0000FF=CREASE、#FF00FF=BLEED、#FF8000=GLUE、#00A000=DIM、#808080=TEXT），顏色分層仍可當備援。圖層對照：<b style="color:#c00">CUT 紅＝切割</b>、<b style="color:#00c">CREASE 藍＝摺線</b>、BLEED 洋紅＝出血、GLUE 橘＝黏貼邊、<b style="color:#080">DIM 綠＝尺寸標註</b>、TEXT 灰＝標籤。TEXT 與 DIM 都是參考圖層。預設保留 TEXT 中英文說明圖層可見（灰色）、DIM 隱藏（display:none）：因為隱藏圖層匯入時會直接被 Beam Studio 丟掉、看不到圖層可點（Lai 2026-12-18 下載 42×42×21 實測沒有說明圖層），所以預設讓 TEXT 看得到，匯入 Beam Studio 後雷射前請點灰色 TEXT 圖層眼睛關掉就不雷射（官方說明：隱藏圖層會排除在加工任務外）。不想看到說明可改選上方「關閉」，但匯入後就沒有說明圖層。Beam Studio 若缺中文字型，中文可能變方框，英文仍可讀；瀏覽器／Inkscape 開 SVG 中英文都正常。下載 SVG 沒有白色底圖、沒有任何填滿色塊，只有線條以顏色分層，不會被底圖蓋掉。真正上機請優先用下方「Beambox SVG」生產檔（完全沒有文字與標註）。列印試摺請選「實際大小 100%」，不要「符合頁面」。圖上有 50mm 校正尺，先量它對不對。</small></p></details>
@@ -444,14 +460,17 @@ header .note-fold>summary{color:#d8cfbc}header .note-fold[open]>summary{color:#f
 "use strict";
 const r2=n=>Math.round(n*100)/100;
 function P(kind,pts,closed,outline){return{kind,pts:pts.map(p=>[r2(p[0]),r2(p[1])]),closed:!!closed,outline:!!outline}}
-// 面板標籤依面板大小縮放（Lai 2026-12-18：防塵翼字太大了）：
-// 預設字級先縮小，再以面板寬/高夾住，文字寬估算 CJK=1em、ASCII=0.55em，
-// 標籤寬不超過面板寬72%、字高不超過面板高22%，小面板自動變小不超出。
-function labelFitSize(s,size,pw,ph){const pref=(size||5)*0.68;
+// 面板標籤依面板大小縮放：防塵翼等小標籤維持縮小（Lai 2026-12-18 防塵翼字太大了），
+// 正面/側面/背面等主面板標籤放大看清楚（Lai 2026-12-19 字太小看不清楚）：
+// size>=6 主標籤放大1.3倍上限11mm，size<6 小標籤縮0.68倍上限4.6mm；
+// 再以面板寬/高夾住，文字寬估算 CJK=1em、ASCII=0.55em，
+// 標籤寬不超過面板寬92%、主標籤字高不超過面板高30%（小標籤22%），小面板自動變小不超出。
+function labelFitSize(s,size,pw,ph){const big=(size||5)>=6;
+ const pref=big?(size||5)*1.3:(size||5)*0.68;
  const units=[...String(s)].reduce((a,c)=>a+(c.charCodeAt(0)>255?1:c===" "?0.35:0.55),0)||1;
- let fit=Math.min(pref,4.6);
- if(pw>0)fit=Math.min(fit,pw*0.72/units);
- if(ph>0)fit=Math.min(fit,ph*0.22);
+ let fit=Math.min(pref,big?11:4.6);
+ if(pw>0)fit=Math.min(fit,pw*0.92/units);
+ if(ph>0)fit=Math.min(fit,ph*(big?0.3:0.22));
  return Math.round(Math.max(0.9,fit)*100)/100}
 function T(x,y,s,size,anchor,pw,ph){return{x:r2(x),y:r2(y),s,size:labelFitSize(s,size,pw,ph),anchor:anchor||"middle"}}
 function bbox(piece){let xs=[],ys=[];piece.prims.forEach(p=>p.pts.forEach(q=>{xs.push(q[0]);ys.push(q[1])}));
@@ -615,8 +634,8 @@ function tray(L,W,H,label,t){t=t||0;const tab=Math.min(H*.85,18),prims=[],texts=
   P("crease",[[x1-r,y1],[x0+r,y1]]),P("crease",[[x0,y1-r],[x0,y0+r]]),
   P("crease",[[x0,gi],[x0,H-gi]]),P("crease",[[x1,gi],[x1,H-gi]]),
   P("crease",[[x0,y1+gi],[x0,th-gi]]),P("crease",[[x1,y1+gi],[x1,th-gi]]));
- texts.push(T((x0+x1)/2,(y0+y1)/2,label,7,"middle",L,W),T((x0+x1)/2,H/2+1,"前牆",5,"middle",L,H),
-  T((x0+x1)/2,y1+H/2+1,"後牆",5,"middle",L,H),T(H/2,(y0+y1)/2,"側牆",5,"middle",H,W),T(x1+H/2,(y0+y1)/2,"側牆",5,"middle",H,W),
+ texts.push(T((x0+x1)/2,(y0+y1)/2,label,7,"middle",L,W),T((x0+x1)/2,H/2+1,"前牆",6,"middle",L,H),
+  T((x0+x1)/2,y1+H/2+1,"後牆",6,"middle",L,H),T(H/2,(y0+y1)/2,"側牆",6,"middle",H,W),T(x1+H/2,(y0+y1)/2,"側牆",6,"middle",H,W),
   T(x0-tab/2,H/2+1,"黏",4.5,"middle",tab,H),T(x1+tab/2,H/2+1,"黏",4.5,"middle",tab,H));
  return{name:label,prims,texts,note:`四牆立起，角落黏耳（梯形尾端，上下各內縮 ${Math.round(gi*100)/100}mm）貼在側牆內側；轉角紙厚讓位 ${Math.round(r*100)/100}mm，摺線兩端縮短。`}}
 // 郵寄盒 Mailer（iPaper 專用尺寸映射，Lai 2026-12-18 更正）：
@@ -666,9 +685,9 @@ function mailer(o){const{L,W,H}=o,fp=flapParams(o),mp=mailerParams(o);
  [[yBack,yBotWall],[yBotWall,yFront],[yFront,yTopWall],[yTopWall,yEnd]].forEach(a=>{
   prims.push(P("crease",[[x1,a[0]],[x1,a[1]]]),P("crease",[[x2,a[0]],[x2,a[1]]]))});
  if(Df>=8)texts.push(T(cx,yFlap+Df/2+1,"蓋片",5,"middle",faceW,Df));
- texts.push(T(cx,yBack+faceH/2,"背面",7,"middle",faceW,faceH),T(cx,yBotWall+thick/2+1,"底牆",5,"middle",faceW,thick),
-  T(cx,yFront+faceH/2,"正面",7,"middle",faceW,faceH),T(cx,yTopWall+thick/2+1,"頂牆",5,"middle",faceW,thick),
-  T(x0+S/2,yFront+faceH/2,"側牆",4.5,"middle",S,faceH),T(x2+S/2,yFront+faceH/2,"側牆",4.5,"middle",S,faceH),
+ texts.push(T(cx,yBack+faceH/2,"背面",7,"middle",faceW,faceH),T(cx,yBotWall+thick/2+1,"底牆",6,"middle",faceW,thick),
+  T(cx,yFront+faceH/2,"正面",7,"middle",faceW,faceH),T(cx,yTopWall+thick/2+1,"頂牆",6,"middle",faceW,thick),
+  T(x0+S/2,yFront+faceH/2,"側牆",6,"middle",S,faceH),T(x2+S/2,yFront+faceH/2,"側牆",6,"middle",S,faceH),
   T(x0+S/2,yBack+faceH/2,"防塵翼",4,"middle",S,faceH),T(x2+S/2,yBack+faceH/2,"防塵翼",4,"middle",S,faceH),
   T(x0+S/2,yBotWall+thick/2+1,"黏",4.5,"middle",S,thick),T(x2+S/2,yTopWall+thick/2+1,"黏",4.5,"middle",S,thick));
  if(thumbR>0.5)texts.push(T(cx,yEnd-thumbR-2,"拇指孔",4,"middle",Math.max(thumbR*2,faceW*0.4),thick));
@@ -687,7 +706,7 @@ function pillow(o){const{L,W,H}=o,fp=flapParams(o),g=fp.glueWidth,arc=Math.max(8
  prims.push(P("crease",[[L,arc],[L,arc+H]]),P("crease",[[2*L,arc],[2*L,arc+H]]));
  prims.push(P("crease",arcPts(0,L,arc,W*.22,1)),P("crease",arcPts(L,2*L,arc,W*.22,1)),
   P("crease",arcPts(0,L,arc+H,W*.22,-1)),P("crease",arcPts(L,2*L,arc+H,W*.22,-1)));
- texts.push(T(L/2,arc+H/2,"正面",7,"middle",L,H),T(L+L/2,arc+H/2,"背面",7,"middle",L,H),T(2*L+g/2,arc+H/2,"黏",5,"middle",g,H));
+ texts.push(T(L/2,arc+H/2,"正面",7,"middle",L,H),T(L+L/2,arc+H/2,"背面",7,"middle",L,H),T(2*L+g/2,arc+H/2,"黏",6,"middle",g,H));
  return{name:"枕頭盒（一件）",prims,texts,note:`先黏側邊成筒，兩端沿弧形摺線向內壓成枕頭口；弧線需壓痕，不要硬摺。黏貼邊寬 ${Math.round(g*10)/10}mm（物理防呆）、GLUE 尾端斜切少 ${Math.round(fp.glueTaper*1000)/10}%（空白=auto 5%）、弧深含紙厚 ${Math.round((o.t||0)*100)/100}mm。`}}
 
 // 信封 Envelope（經典菱形信封，Lai 2026-12-18 給 Templatemaker envelope 210×148 SVG 對照修正）：
@@ -721,8 +740,8 @@ function envelope(o){const W=o.W,H=o.H,ep=envelopeParams(o),r=ep.radius,ov=ep.ov
  prims.push(P("cut",out,true,true));
  // 摺線：中央面板四邊（左右翼先摺入，底蓋摺上黏住左右翼，封口蓋最後封口）
  const cr=clamp(o.t||0,0,Math.min(W,H)/8);prims.push(P("crease",[[x1+cr,y0],[x2-cr,y0]]),P("crease",[[x2,y0+cr],[x2,y1-cr]]),P("crease",[[x2-cr,y1],[x1+cr,y1]]),P("crease",[[x1,y1-cr],[x1,y0+cr]])); // 摺線角落縮紙厚
- texts.push(T(cx,midY,"正面",7,"middle",W,H),T(cx,ov+H/4,"封口蓋",5,"middle",W,H/2+ov),
-  T(cx,2*H+ov-H/4,"底蓋",5,"middle",W,H/2+ov),T(W/4,midY,"側翼",4.5,"middle",W/3,H/2),T(7*W/4,midY,"側翼",4.5,"middle",W/3,H/2));
+ texts.push(T(cx,midY,"正面",7,"middle",W,H),T(cx,ov+H/4,"封口蓋",6,"middle",W,H/2+ov),
+  T(cx,2*H+ov-H/4,"底蓋",6,"middle",W,H/2+ov),T(W/4,midY,"側翼",4.5,"middle",W/3,H/2),T(7*W/4,midY,"側翼",4.5,"middle",W/3,H/2));
  return{name:"信封 Envelope（一件）",prims,texts,note:`經典菱形信封 W${Math.round(W*10)/10}×H${Math.round(H*10)/10}mm（L 不使用）：左右三角翼深 W/2=${Math.round(W*5)/10}mm 先摺入，底蓋（深 H/2+overlap=${Math.round((H/2+ov)*10)/10}mm）摺上黏住左右翼，裝入後封口蓋摺下封口，上下翼重疊 overlap=${Math.round(ov*10)/10}mm（空白=auto 12.5）、翼尖圓角 R${Math.round(r*10)/10}mm（空白=auto 7，0=尖角）。正放展開 ${Math.round(2*W*10)/10}×${Math.round((2*H+2*ov)*10)/10}mm，紙張排模／Beambox 自動斜放省紙（CAD 圖正放）。`}}
 function generate(type,o){
  if(type==="tuck")return[tuckBox(o)];
@@ -742,7 +761,7 @@ function layout(pieces,bleed){let y=bleed+32;const placed=[];
 if(typeof module!=="undefined")module.exports={generate,layout,bbox,convertDims,maxOuter,flapParams,mailerParams,envelopeParams};
 </script>
 <script>
-const $=id=>document.getElementById(id);let type="tuck",cur=null,mode="inner",view="cad",unit="mm",lastLinkedParam=null,overlayItems=[],overlayLay=null,sheetSel={name:"A4直",tag:"a4-portrait",w:210,h:297};const UF=()=>unit==="cm"?10:1;const U2MM=id=>(parseFloat($(id).value)||0)*UF();const fmtU=a=>a.map(v=>{const x=v/UF();return (Math.round(x*1000)/1000).toString()}).join("×");
+const $=id=>document.getElementById(id);let type="tuck",cur=null,mode="inner",view="cad",unit="mm",lastLinkedParam=null,overlayItems=[],overlayLay=null,previewPanelLabels=[],previewLay=null,previewAnchor=null,sheetSel={name:"A4直",tag:"a4-portrait",w:210,h:297};const UF=()=>unit==="cm"?10:1;const U2MM=id=>(parseFloat($(id).value)||0)*UF();const fmtU=a=>a.map(v=>{const x=v/UF();return (Math.round(x*1000)/1000).toString()}).join("×");
 const COLORS={cut:"#000",crease:"#000",bleed:"#555",gluefill:"#000"};
 const fmt=a=>a.map(v=>(Math.round(v*1000)/1000).toString()).join("×");
 const PT_MM=0.0254,DEFAULT_PT=25;function getT(){const pt=parseFloat($("tPt").value),mm=parseFloat($("tMm").value);if(pt>0)return Math.round(pt*PT_MM*10000)/10000;if(mm>0)return mm;return Math.round(DEFAULT_PT*PT_MM*10000)/10000}function getPt(t){return Math.round(t/PT_MM*100)/100}function opts(){const t=getT(),dims=convertDims(mode,U2MM("L"),U2MM("W"),U2MM("H"),t);
@@ -827,7 +846,11 @@ function hatchSegs(pts,step){const R=Math.SQRT1_2;
    segs.push([p1[0],p1[1],p2[0],p2[1]])}}
  return segs}
 // 尺寸標註幾何（SVG/DXF/PDF 共用）：整體寬高＋摺線分段鏈式標註，含延伸線與箭頭
-function dimGeometry(pc,dx,dy,w,h){const lines=[],texts=[];
+function dustDimExtra(o,pc){if(type!=="tuck")return null;const fp=flapParams(o);if(!(fp.dustDepth>0))return null;
+ const y0=o.W+fp.tuckDepth,miny=bbox(pc).miny;return{yTop:y0-fp.dustDepth-miny,yRoot:y0-miny,val:fp.dustDepth}}
+function dimGeometry(pc,dx,dy,w,h,extra,hideTexts){const lines=[],texts=[];
+ // hideTexts（插舌盒預覽）：CAD 尺寸文字由可手填數字取代，只留尺寸線/箭頭/延伸線，
+ // 每個尺寸只顯示一次，不再 CAD 文字＋填數框兩層疊（Lai 2026-12-19 下方 150.6/60.6 重覆）
  function arrow(x,y,deg){const a=deg*Math.PI/180;
   for(const da of[155,-155]){const b=a+da*Math.PI/180;
    lines.push([x,y,x+3.4*Math.cos(b),y+3.4*Math.sin(b)])}}
@@ -842,8 +865,8 @@ function dimGeometry(pc,dx,dy,w,h){const lines=[],texts=[];
   arrow(x,y1,-90);arrow(x,y2,90);
   if(label)texts.push({x:x-1.4,y:(y1+y2)/2,s:label,size:size||5,rot:-90})}
  const f1=v=>(Math.round(v*10)/10).toString();
- hDim(dx,dx+w,dy-16,dy-3,f1(w),5.5);
- vDim(dy,dy+h,dx-16,dx-3,f1(h),5.5);
+ hDim(dx,dx+w,dy-16,dy-3,hideTexts?"":f1(w),5.5);
+ vDim(dy,dy+h,dx-16,dx-3,hideTexts?"":f1(h),5.5);
  function chain(vals,max){const v=[...new Set(vals.map(x=>Math.round(x*100)/100))]
    .filter(x=>x>=-0.01&&x<=max+0.01).sort((a,b)=>a-b);
   const out=[];for(const x of v)if(!out.length||x-out[out.length-1]>1)out.push(x);
@@ -855,9 +878,12 @@ function dimGeometry(pc,dx,dy,w,h){const lines=[],texts=[];
   if(p.closed)p.pts.forEach(q=>{xs.push(q[0]);ys.push(q[1])})}
  const cx=chain(xs,w),cy=chain(ys,h);
  if(cx.length>2&&cx.length<=16)for(let i=0;i+1<cx.length;i++){
-  const seg=cx[i+1]-cx[i];if(seg>=3)hDim(dx+cx[i],dx+cx[i+1],dy+h+13,dy+h+3,seg>=9?f1(seg):"",3.6)}
+  const seg=cx[i+1]-cx[i];if(seg>=3)hDim(dx+cx[i],dx+cx[i+1],dy+h+13,dy+h+3,!hideTexts&&seg>=9?f1(seg):"",3.6)}
  if(cy.length>2&&cy.length<=16)for(let i=0;i+1<cy.length;i++){
-  const seg=cy[i+1]-cy[i];if(seg>=3)vDim(dy+cy[i],dy+cy[i+1],dx+w+14,dx+w+3,seg>=9?f1(seg):"",3.6)}
+  const seg=cy[i+1]-cy[i];if(seg>=3)vDim(dy+cy[i],dy+cy[i+1],dx+w+14,dx+w+3,!hideTexts&&seg>=9?f1(seg):"",3.6)}
+ // 防塵翼深是獨立 CAD 尺寸線（Lai 2026-12-19：防塵翼改了，尺寸要進 CAD 規格尺寸互動）：
+ // 主鏈右側 pw+14 是插舌/蓋深/H 分段，防塵翼在外側 pw+27 另拉一條，延伸線對齊翼外邊與根部摺線
+ if(extra&&extra.val>0)vDim(dy+extra.yTop,dy+extra.yRoot,dx+w+27,dx+w+3,f1(extra.val),3.6);
  return{lines,texts}}
 
 // 下載 SVG 說明中英文雙語，獨立 TEXT 圖層（Lai 2026-12-18：說明要有圖層、可以中英文）；DXF/PDF 字型限制仍英文
@@ -920,8 +946,10 @@ function paramOverlay(o,lay){
  ];
  const arrow=(x,y,deg)=>{const a=deg*Math.PI/180;let d="";for(const da of[155,-155]){const b=a+da*Math.PI/180;d+=`M${x.toFixed(2)} ${y.toFixed(2)} L${(x+3.4*Math.cos(b)).toFixed(2)} ${(y+3.4*Math.sin(b)).toFixed(2)} `}return d};
  const pw=lay.placed[0].w,ph=lay.placed[0].h,nd=fp.notchDepth;
- // CAD 右側/下方分段尺寸可手填（Lai 2026-12-18）：下方 glue/L/W/L/W，右側插舌段/蓋深段/H/蓋深段/插舌段，
- // 另在右側防塵翼高度位置加防塵翼深框（59.4 那段旁也要有防塵翼高度可填）；R 不在 CAD 表，圖上標 R 值可手填（tuckRadius 框前綴 R）
+ // CAD 右側/下方分段尺寸可手填（Lai 2026-12-18）：下方 glue/L/W/L/W，右側主鏈插舌段/上蓋深段/H/下蓋深段/插舌段，
+ // 防塵翼深在主鏈外側另拉一條 CAD 尺寸線（Lai 2026-12-19：舊版防塵翼數字浮在 59.4 蓋深段上、
+ // 不在 CAD 尺寸中互動；現在上蓋深段補可填，防塵翼尺寸線延伸線對齊翼外邊/根部，拖拉填數雙向連動）；
+ // R 不在 CAD 表，圖上標 R 值可手填（tuckRadius 框前綴 R）
  const cadItems=[
   {id:"cadGlue",label:"CAD 下方黏貼邊寬",val:r1(g),ix:g/2,iy:ph+13},
   {id:"cadL1",label:"CAD 下方 L",val:r1(L),ix:(xs[1]+xs[2])/2,iy:ph+13},
@@ -929,12 +957,13 @@ function paramOverlay(o,lay){
   {id:"cadL2",label:"CAD 下方 L",val:r1(L),ix:(xs[3]+xs[4])/2,iy:ph+13},
   {id:"cadW2",label:"CAD 下方 W",val:r1(W),ix:(xs[4]+xs[5])/2,iy:ph+13},
   {id:"cadTuck1",label:"CAD 右側插舌段",val:r1(tuck+nd),ix:pw+14,iy:(tuck+nd)/2},
-  {id:"cadDustRight",label:"CAD 右側防塵翼高度",val:r1(dd),ix:pw+14,iy:y0-dd/2},
+  {id:"cadWSegTop",label:"CAD 右側上蓋深段",val:r1(W-nd),ix:pw+14,iy:tuck+nd+(W-nd)/2},
+  {id:"cadDustRight",label:"CAD 右側防塵翼深",val:r1(dd),ix:pw+27,iy:y0-dd/2},
   {id:"cadH",label:"CAD 右側 H",val:r1(H),ix:pw+14,iy:y0+H/2},
-  {id:"cadWSeg",label:"CAD 右側蓋深段",val:r1(W-nd),ix:pw+14,iy:y1+(W-nd)/2},
+  {id:"cadWSeg",label:"CAD 右側下蓋深段",val:r1(W-nd),ix:pw+14,iy:y1+(W-nd)/2},
   {id:"cadTuck2",label:"CAD 右側插舌段",val:r1(tuck+nd),ix:pw+14,iy:y1+W+tuck-(tuck+nd)/2}
  ].map(it=>({...it,cad:true}));
- overlayItems=[...items,...cadItems].map(it=>{const ang=it.id==="glueAngle";return{id:it.id,label:it.label,cad:!!it.cad,prefix:it.id==="tuckRadius"?"R":"",val:ang?it.val:(unit==="cm"?Math.round(it.val/10*10)/10:r1(it.val)),unit:ang?"°":"",step:ang?"1":"0.1",x:it.ix+dx,y:it.iy+dy,active:it.id===lastLinkedParam}});overlayLay={w:lay.w,h:lay.h}; // 圖上只顯示數字不標mm/cm，單位依A02；數字最多小數點一位如21.5（Lai 2026-12-18）
+ overlayItems=[...items,...cadItems].map(it=>{const ang=it.id==="glueAngle";return{id:it.id,label:it.label,cad:!!it.cad,prefix:it.id==="tuckRadius"?"R":"",val:ang?it.val:(unit==="cm"?Math.round(it.val/10*10)/10:r1(it.val)),unit:ang?"°":"",step:ang?"1":"0.1",x:it.ix+dx,y:it.iy+dy,active:it.id===lastLinkedParam||(it.id==="cadDustRight"&&lastLinkedParam==="dustDepth")||(it.id==="dustDepth"&&lastLinkedParam==="cadDustRight")}});overlayLay={w:lay.w,h:lay.h}; // 圖上只顯示數字不標mm/cm，單位依A02；數字最多小數點一位如21.5（Lai 2026-12-18）
  for(const it of items){
   const active=it.id===lastLinkedParam,ac=active?" active":"";
   const [sx1,sy1,sx2,sy2]=it.seg.map((v,i)=>v+(i%2?dy:dx));
@@ -949,12 +978,49 @@ function paramOverlay(o,lay){
    `<path class="seg-dim${ac}" fill="none" d="${d}"/>`+
    `<circle class="param-handle ${it.cur}${ac}" data-param="${it.id}" cx="${hx.toFixed(2)}" cy="${hy.toFixed(2)}" r="${r.toFixed(2)}"><title>拖拉調整${it.label}（CAD 尺寸數字也可點選輸入）</title></circle>`;
  }
+ // 防塵翼 CAD 尺寸線（預覽）：主鏈外側 pw+27，延伸線從翼外邊/根部摺線拉出，箭頭夾住防塵翼深，
+ // 數字就是 cadDustRight 可填框，拖防塵翼把手/填翼上數字/填這裡三邊即時同步
+ if(dd>0){
+  const dac=(lastLinkedParam==="dustDepth"||lastLinkedParam==="cadDustRight")?" active":"";
+  const ddx=pw+27+dx,dty=y0-dd+dy,dry=y0+dy;
+  out+=`<path class="seg-dim ext dust-cad-dim${dac}" fill="none" d="M${(pw+3+dx).toFixed(2)} ${dty.toFixed(2)} H${(pw+29.5+dx).toFixed(2)} M${(pw+3+dx).toFixed(2)} ${dry.toFixed(2)} H${(pw+29.5+dx).toFixed(2)}"/>`+
+   `<path class="seg-dim dust-cad-dim${dac}" fill="none" d="M${ddx.toFixed(2)} ${dty.toFixed(2)} V${dry.toFixed(2)} ${arrow(ddx,dty,-90)}${arrow(ddx,dry,90)}"/>`;
+ }
  return out+"</g>";
 }
-function buildSVG(o,forFile){const pieces=generate(type,o),lay=layout(pieces,o.bleed);cur={pieces,lay,o};
+function buildSVG(o,forFile,printMode){const pieces=generate(type,o),lay=layout(pieces,o.bleed);
+ // 預覽錨定主圖（Lai 2026-12-19：拉黏貼邊時是黏貼邊配合主圖，不是主圖配合黏貼邊）：
+ // 預覽先預留黏貼邊物理上限的寬度，畫布總寬與縮放比例固定，主面板位置不動，
+ // 黏貼邊只往外長/往內縮。插舌盒黏貼邊在左，整件右移預留量；枕頭盒黏貼邊在右，只加寬畫布。
+ // 下載檔（forFile）不預留，維持實際尺寸不留白。
+ if(!forFile&&!printMode&&(type==="tuck"||type==="pillow")){
+  const fpA=flapParams(o),reserve=Math.max(0,fpA.limits.glue-fpA.glueWidth);
+  if(reserve>0){if(type==="tuck")lay.placed.forEach(pl=>pl.dx=r2(pl.dx+reserve));lay.w=r2(lay.w+reserve)}}
+ // 主圖固定錨定（Lai 2026-12-19 B01主圖應該固定）：B01/B04共用同一SVG，
+ // 以正面中心為錨，拉黏貼邊/插舌/防塵翼時主面板位置與比例不動，翼片配合主圖伸縮。
+ // 首次渲染預留插舌往上長的空間（上限45mm），之後畫布寬固定、正面中心座標固定。
+ if(!forFile&&!printMode&&type==="tuck"&&lay.placed.length){
+  const fpA=flapParams(o),pl0=lay.placed[0];
+  const sig=[type,o.L,o.W,o.H,o.t,o.bleed].join("|");
+  if(!previewAnchor||previewAnchor.sig!==sig){
+   const topReserve=Math.min(45,Math.max(0,fpA.limits.tuckDepth-fpA.tuckDepth));
+   if(topReserve>0){lay.placed.forEach(pl=>pl.dy=r2(pl.dy+topReserve));lay.h=r2(lay.h+topReserve)}
+   previewAnchor={sig,w:lay.w,h:lay.h,
+    cx:r2(pl0.dx+fpA.glueWidth+o.L/2),cy:r2(pl0.dy+fpA.tuckDepth+o.W+o.H/2)};
+  }else{
+   const cx=pl0.dx+fpA.glueWidth+o.L/2,cy=pl0.dy+fpA.tuckDepth+o.W+o.H/2;
+   const shiftX=r2(previewAnchor.cx-cx),shiftY=r2(previewAnchor.cy-cy);
+   lay.placed.forEach(pl=>{pl.dx=r2(pl.dx+shiftX);pl.dy=r2(pl.dy+shiftY)});
+   lay.w=previewAnchor.w;
+   const bottom=Math.max(...lay.placed.map(pl=>pl.dy+pl.h));
+   lay.h=r2(Math.max(previewAnchor.h,bottom+102));
+  }
+ }
+ if(!forFile&&!printMode){previewPanelLabels=[];previewLay={w:lay.w,h:lay.h}}
+ cur={pieces,lay,o};
  const L={BLEED:"",GLUE:"",CREASE:"",CUT:"",DIM:"",TEXT:""};
- const C=forFile?LAYER_COL:{CUT:"#000",CREASE:"#000",BLEED:"#555",GLUE:"#000",DIM:"#000",TEXT:"#333"};
- const lab=s=>forFile?biLabel(s):s;
+ const C=(forFile&&!printMode)?LAYER_COL:{CUT:"#000",CREASE:"#000",BLEED:"#555",GLUE:"#000",DIM:"#000",TEXT:"#000"};
+ const lab=s=>(forFile&&!printMode)?biLabel(s):s;
  // 圖框（CAD sheet border）
  L.DIM+=`<rect x="4" y="4" width="${lay.w-8}" height="${lay.h-8}" fill="none" stroke="${C.DIM}" stroke-width="0.35"/>`;
  for(const{pc,dx,dy,w,h}of lay.placed){
@@ -969,13 +1035,16 @@ function buildSVG(o,forFile){const pieces=generate(type,o),lay=layout(pieces,o.b
    L.CREASE+=`<path d="${pathD(p.pts,dx,dy,p.closed)}" fill="none" stroke="${C.CREASE}" stroke-width="0.35" stroke-dasharray="6 2.5"/>`;
   for(const p of pc.prims)if(p.kind==="cut")
    L.CUT+=`<path d="${pathD(p.pts,dx,dy,p.closed)}" fill="none" stroke="${C.CUT}" stroke-width="0.6"/>`;
-  const dg=dimGeometry(pc,dx,dy,w,h);
+  const dg=dimGeometry(pc,dx,dy,w,h,(forFile||printMode)?dustDimExtra(o,pc):null,!forFile&&!printMode&&type==="tuck");
   for(const l of dg.lines)L.DIM+=`<path d="M${l[0].toFixed(2)} ${l[1].toFixed(2)} L${l[2].toFixed(2)} ${l[3].toFixed(2)}" fill="none" stroke="${C.DIM}" stroke-width="0.25"/>`;
   for(const t of dg.texts)L.DIM+=`<text x="${t.x.toFixed(2)}" y="${t.y.toFixed(2)}" font-size="${t.size}" text-anchor="middle" fill="${C.DIM}" font-family="sans-serif" ${forFile?'stroke="none"':'style="paint-order:stroke;stroke:#fff;stroke-width:1.1"'} ${t.rot?`transform="rotate(${t.rot} ${t.x.toFixed(2)} ${t.y.toFixed(2)})"`:""}>${t.s}</text>`;
-  for(const t of pc.texts)L.TEXT+=forFile&&EN_LABEL[t.s]
+  for(const t of pc.texts){
+   const isMainLabel=["正面","側面","背面","上蓋","下蓋","前牆","後牆","底牆","頂牆","封口蓋","底蓋"].includes(t.s);
+   if(!forFile&&!printMode&&isMainLabel)previewPanelLabels.push({s:t.s,x:r2(t.x+dx),y:r2(t.y+dy)});
+   L.TEXT+=(forFile&&!printMode)&&EN_LABEL[t.s]
    ?`<text x="${t.x+dx}" y="${t.y+dy}" font-size="${t.size}" text-anchor="${t.anchor}" fill="${C.TEXT}" stroke="none" font-family="${TEXT_FONT}"><tspan x="${t.x+dx}" dy="-0.12em">${t.s}</tspan><tspan x="${t.x+dx}" dy="1.08em" font-size="${(t.size*0.72).toFixed(2)}">${EN_LABEL[t.s]}</tspan></text>`
-   :`<text x="${t.x+dx}" y="${t.y+dy}" font-size="${t.size}" text-anchor="${t.anchor}" fill="${C.TEXT}" stroke="none" font-family="${TEXT_FONT}">${lab(t.s)}</text>`;
-  L.TEXT+=`<text x="${dx}" y="${dy+h+25}" font-size="5.5" fill="${C.TEXT}" stroke="none" font-weight="bold" font-family="${TEXT_FONT}">${forFile?biLabel(pc.name)+" 展開 BLANK":pc.name+"　展開"} ${w.toFixed(1)} × ${h.toFixed(1)} mm</text>`;
+   :`<text x="${t.x+dx}" y="${t.y+dy}" font-size="${t.size}" text-anchor="${t.anchor}" fill="${C.TEXT}" stroke="none" font-weight="bold" font-family="${TEXT_FONT}"${!forFile&&!printMode&&isMainLabel?' style="display:none"':""}>${lab(t.s)}</text>`}
+  L.TEXT+=`<text x="${dx}" y="${dy+h+25}" font-size="5.5" fill="${C.TEXT}" stroke="none" font-weight="bold" font-family="${TEXT_FONT}">${(forFile&&!printMode)?biLabel(pc.name)+" 展開 BLANK":pc.name+"　展開"} ${w.toFixed(1)} × ${h.toFixed(1)} mm</text>`;
  }
  // 絲向箭頭（右上，黑白）
  const gx=lay.w-13,gy=12;
@@ -993,19 +1062,19 @@ function buildSVG(o,forFile){const pieces=generate(type,o),lay=layout(pieces,o.b
   `<text x="12" y="${lay.h-39}" font-size="4.4" fill="${C.TEXT}" stroke="none" font-family="${TEXT_FONT}">橘 ORANGE GLUE 黏貼邊・綠 GREEN DIM 尺寸・灰 GRAY TEXT 說明</text>`;
  // 標題欄 title block（右下）
  const tx=lay.w-158,ty=lay.h-34,tw=150,th=26;
- L.DIM+=`<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="${forFile?"none":"white"}" stroke="${C.DIM}" stroke-width="0.4"/>`+
+ L.DIM+=`<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" fill="${(forFile&&!printMode)?"none":"white"}" stroke="${C.DIM}" stroke-width="0.4"/>`+
   `<path d="M${tx} ${ty+9} H${tx+tw} M${tx} ${ty+17.5} H${tx+tw}" fill="none" stroke="${C.DIM}" stroke-width="0.25"/>`;
  const spec=o.dims?`內徑 INNER ${fmt(o.dims.inner)} / 外徑 OUTER ${fmt(o.dims.outer)} mm`:`${o.L}×${o.W}×${o.H} mm`;
  L.TEXT+=`<text x="${tx+4}" y="${ty+6.5}" font-size="5.2" font-weight="bold" fill="${C.TEXT}" stroke="none" font-family="${TEXT_FONT}">薄紙盒刀模圖 PAPER BOX DIELINE</text>`+
   `<text x="${tx+4}" y="${ty+15}" font-size="4.6" fill="${C.TEXT}" stroke="none" font-family="${TEXT_FONT}">${spec}</text>`+
   `<text x="${tx+4}" y="${ty+23.5}" font-size="4.4" fill="${C.TEXT}" stroke="none" font-family="${TEXT_FONT}">紙厚 CALIPER ${getPt(o.t)}pt/${o.t}mm・出血 BLEED ${o.bleed}mm${o.bleedAuto?"(auto&lt;"+o.bleedSet+")":""}・1:1・UNIT mm</text>`;
  let s=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:i="http://ns.adobe.com/AdobeIllustrator/10.0/" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${lay.w}mm" height="${lay.h}mm" viewBox="0 0 ${lay.w} ${lay.h}">`;
- if(!forFile)s+=`<rect width="100%" height="100%" fill="white"/>`; // 下載檔不放白色底：Beam Studio 會變 #FFFFFF 圖層蓋住刀模無法分層
- if(forFile)s+=`<!-- Beam Studio import: choose Layer (not Color) to keep layer names CUT/CREASE/BLEED/GLUE/DIM/TEXT; Color mode names layers by hex (#FF8000=GLUE) as fallback. No background / no filled shapes: strokes only. CUT=red CREASE=blue BLEED=magenta GLUE=orange DIM=green(reference, hidden by default) TEXT=gray(bilingual zh/en notes, visible by default; toggle off by eye before laser, do not output) -->`;
+ if(!forFile||printMode)s+=`<rect width="100%" height="100%" fill="white"/>`; // 下載檔不放白色底：Beam Studio 會變 #FFFFFF 圖層蓋住刀模無法分層
+ if(forFile&&!printMode)s+=`<!-- Beam Studio import: choose Layer (not Color) to keep layer names CUT/CREASE/BLEED/GLUE/DIM/TEXT; Color mode names layers by hex (#FF8000=GLUE) as fallback. No background / no filled shapes: strokes only. CUT=red CREASE=blue BLEED=magenta GLUE=orange DIM=green(reference, hidden by default) TEXT=gray(bilingual zh/en notes, visible by default; toggle off by eye before laser, do not output) -->`;
  for(const name of["BLEED","GLUE","CREASE","CUT","DIM","TEXT"]){
-  const hidden=forFile&&((name==="TEXT"&&o.labelLayer==="off")||(name==="DIM"&&o.labelLayer!=="on")); // off=TEXT+DIM隱藏 / text=只保留TEXT圖層供Beam Studio點眼睛 / on=全顯示
+  const hidden=(forFile&&!printMode)&&((name==="TEXT"&&o.labelLayer==="off")||(name==="DIM"&&o.labelLayer!=="on")); // off=TEXT+DIM隱藏 / text=只保留TEXT圖層供Beam Studio點眼睛 / on=全顯示
   s+=layerOpen(name,hidden)+L[name]+"</g>"}
- if(!forFile)s+=paramOverlay(o,lay); // 圖上拖拉把手只在預覽，下載檔不含
+ if(!forFile&&!printMode)s+=paramOverlay(o,lay); // 圖上拖拉把手只在預覽，下載檔與列印圖不含
  return s+"</svg>"}
 
 // ===== FLUX Beambox 40W 生產模式：400x375 工作區檢查、排版、kerf 補償、SCORE 刻痕 =====
@@ -1203,7 +1272,7 @@ function syncLabels(){const pre=mode==="inner"?"內徑（商品尺寸）":"外�
  if(activeDim)$("lwhHint").innerHTML=`現在選的是 <b>${dimName(activeDim)}</b>，圖上亮起的就是這個位置`}
 
 // ===== 尺寸只在刀模圖 CAD 標尺寸的地方亮紅（Lai 2026-12-18：紅色連動尺寸圖框不用）=====
-const LINKED_LABELS={type:"盒型",unit:"尺寸單位",mode:"內徑／外徑",preset:"常用尺寸",view:"刀模圖分頁",sheet:"紙張規格",L:"L 正面寬",W:"W 深／厚度",H:"H 高／正面高",tPt:"紙厚",tMm:"紙厚",glue:"黏貼邊寬",bleed:"出血 bleed",grain:"絲向",glueAngle:"黏貼邊角度",glueTaper:"黏貼邊尾端斜切",tuckDepth:"插舌深",tuckThumb:"拇指孔",tuckClear:"插舌每邊間隙",tuckRadius:"圓角 R",dustDepth:"防塵翼深",dustInset:"防塵翼轉角斜切",mailerOverlap:"郵寄盒蓋片重疊",mailerThumb:"郵寄盒拇指孔",mailerAngle:"郵寄盒蓋片角度",envOverlap:"信封重疊 overlap",envRadius:"信封圓角",envDiag:"信封省紙斜放",sheetW:"自訂紙寬",sheetH:"自訂紙高",sheetMargin:"紙邊距",sheetGap:"模與模間距",qty:"生產套數",margin:"Beambox 邊距",gap:"件與件間距",kerf:"切縫 kerf",creaseMode:"摺線處理",allowRotate:"排版旋轉",labelLayer:"說明圖層",cadGlue:"CAD 黏貼邊寬",cadL1:"CAD L",cadL2:"CAD L",cadW1:"CAD W",cadW2:"CAD W",cadTuck1:"CAD 插舌段",cadTuck2:"CAD 插舌段",cadDustRight:"CAD 防塵翼高度",cadH:"CAD H",cadWSeg:"CAD 蓋深段"};
+const LINKED_LABELS={type:"盒型",unit:"尺寸單位",mode:"內徑／外徑",preset:"常用尺寸",view:"刀模圖分頁",sheet:"紙張規格",L:"L 正面寬",W:"W 深／厚度",H:"H 高／正面高",tPt:"紙厚",tMm:"紙厚",glue:"黏貼邊寬",bleed:"出血 bleed",grain:"絲向",glueAngle:"黏貼邊角度",glueTaper:"黏貼邊尾端斜切",tuckDepth:"插舌深",tuckThumb:"拇指孔",tuckClear:"插舌每邊間隙",tuckRadius:"圓角 R",dustDepth:"防塵翼深",dustInset:"防塵翼轉角斜切",mailerOverlap:"郵寄盒蓋片重疊",mailerThumb:"郵寄盒拇指孔",mailerAngle:"郵寄盒蓋片角度",envOverlap:"信封重疊 overlap",envRadius:"信封圓角",envDiag:"信封省紙斜放",sheetW:"自訂紙寬",sheetH:"自訂紙高",sheetMargin:"紙邊距",sheetGap:"模與模間距",qty:"生產套數",margin:"Beambox 邊距",gap:"件與件間距",kerf:"切縫 kerf",creaseMode:"摺線處理",allowRotate:"排版旋轉",labelLayer:"說明圖層",cadGlue:"CAD 黏貼邊寬",cadL1:"CAD L",cadL2:"CAD L",cadW1:"CAD W",cadW2:"CAD W",cadTuck1:"CAD 插舌段",cadTuck2:"CAD 插舌段",cadDustRight:"CAD 防塵翼深",cadH:"CAD H",cadWSeg:"CAD 下蓋深段",cadWSegTop:"CAD 上蓋深段"};
 function markLinkedParam(id){if(id)lastLinkedParam=id}
 let preservedParamBox=null; // 輸入中被 render 洗掉的參數框節點，mount 時原節點塞回，焦點與游標不中斷
 function mountParamOverlays(){
@@ -1242,8 +1311,23 @@ function mountParamOverlays(){
   layer.querySelectorAll(".html-param-box").forEach(b=>{if(!seen.has(b.dataset.param))b.remove()});
  }
 }
-window.addEventListener("resize",()=>mountParamOverlays());
-if(window.ResizeObserver){const pro=new ResizeObserver(()=>mountParamOverlays());["preview","preview2"].forEach(id=>{const el=$(id);if(el)pro.observe(el)})}
+function mountPanelLabels(){
+ for(const contId of["preview","preview2"]){
+  const cont=$(contId);if(!cont)continue;
+  const svg=cont.querySelector("svg");
+  if(!svg||view!=="cad"||!previewPanelLabels.length||!previewLay){cont.querySelectorAll(".panel-label-layer").forEach(el=>el.remove());continue}
+  let layer=cont.querySelector(":scope > .panel-label-layer");
+  if(!layer){layer=document.createElement("div");layer.className="panel-label-layer";cont.appendChild(layer)}
+  const sw=svg.clientWidth||svg.getBoundingClientRect().width,sh=svg.clientHeight||svg.getBoundingClientRect().height;
+  if(!sw||!sh)continue;
+  const sr=svg.getBoundingClientRect(),cr=cont.getBoundingClientRect();
+  const ox=sr.left-cr.left+cont.scrollLeft,oy=sr.top-cr.top+cont.scrollTop;
+  layer.innerHTML=previewPanelLabels.map(it=>
+   `<div class="panel-label" data-label="${it.s}" style="left:${(ox+it.x/previewLay.w*sw).toFixed(1)}px;top:${(oy+it.y/previewLay.h*sh).toFixed(1)}px">${it.s}</div>`).join("");
+ }
+}
+window.addEventListener("resize",()=>{mountParamOverlays();mountPanelLabels()});
+if(window.ResizeObserver){const pro=new ResizeObserver(()=>{mountParamOverlays();mountPanelLabels()});["preview","preview2"].forEach(id=>{const el=$(id);if(el)pro.observe(el)})}
 function render(){syncTPresets();syncLwh();syncLabels();const o=opts();
  {const fp=flapParams(o),au=b=>b?"auto":"自填";
   const lim=fp.limits,r1=v=>Math.round(v*10)/10;
@@ -1271,7 +1355,7 @@ function render(){syncTPresets();syncLwh();syncLabels();const o=opts();
  $("preview2").innerHTML=svg.replace(/id="([^"]+)"/g,'id="$1-b04"').replace(/url\(#([^)]+)\)/g,'url(#$1-b04)').replace(/href="#([^"]+)"/g,'href="#$1-b04"');
  $("info").innerHTML=$("info2").innerHTML=`<b>內徑 ${fmtU(o.dims.inner)} ${unit}</b>（商品尺寸／要裝商品）・<b>外徑 ${fmtU(o.dims.outer)} ${unit}</b>（含紙最外）・摺線距 ${fmtU(o.dims.crease)} ${unit}・紙厚 ${getPt(o.t)} 條（caliper pt）= ${o.t} mm・出血 ${Math.round(o.bleed/UF()*1000)/1000} ${unit}${o.bleedAuto?`（小面板自動縮：原設定 ${Math.round(o.bleedSet/UF()*1000)/1000} ${unit}，最小面板 ${o.minPanel}mm，上限＝最小面板/6，避免 BLEED 重疊）`:""}（下載檔單位 mm，凹口出血已聯集去重疊不交叉）<br>`+
   `<details class="note-fold"><summary>刀模說明（點開）</summary>${cur.pieces.map(p=>`・${p.name}：${p.note}`).join("<br>")}</details>`;
- mountParamOverlays();scrollKeep.forEach(([id,x,y])=>{$(id).scrollLeft=x;$(id).scrollTop=y})}
+ mountParamOverlays();mountPanelLabels();scrollKeep.forEach(([id,x,y])=>{$(id).scrollLeft=x;$(id).scrollTop=y})}
 function download(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function fileTag(o){return `${type}-${o.mode==="inner"?"inner":"outer"}${fmt(o.dims.input).replaceAll("×","x")}-t${getPt(o.t)}pt-${o.t}mm`}
 $("dlSvg").onclick=()=>{const o=opts();download(`paper-box-${fileTag(o)}.svg`,new Blob([buildSVG(o,true)],{type:"image/svg+xml"}))};
@@ -1295,7 +1379,7 @@ function buildPDF(o){const pieces=generate(type,o),lay=layout(pieces,o.bleed),k=
    c+=`0 G [6 2.5] 0 d 1 w ${seg(p.pts,dx,dy,p.closed)} S\n`;
   for(const p of pc.prims)if(p.kind==="cut")
    c+=`0 G [] 0 d 1.7 w ${seg(p.pts,dx,dy,p.closed)} S\n`;
-  const dg=dimGeometry(pc,dx,dy,w,h);
+  const dg=dimGeometry(pc,dx,dy,w,h,dustDimExtra(o,pc));
   c+=`0 G [] 0 d 0.7 w `;
   for(const l of dg.lines)c+=line(l[0],l[1],l[2],l[3]);
   for(const t of dg.texts)c+=txt(t.x,t.y,t.size*2.6,t.s,t.rot);
@@ -1337,7 +1421,7 @@ function buildDXF(o){const pieces=generate(type,o),lay=layout(pieces,o.bleed);
    poly("GLUE",p.pts,dx,dy,true)}
   for(const p of pc.prims)if(p.kind==="crease")poly("CREASE",p.pts,dx,dy,p.closed);
   for(const p of pc.prims)if(p.kind==="cut")poly("CUT",p.pts,dx,dy,p.closed);
-  const dg=dimGeometry(pc,dx,dy,w,h);
+  const dg=dimGeometry(pc,dx,dy,w,h,dustDimExtra(o,pc));
   for(const l of dg.lines)line("DIM",l[0],l[1],l[2],l[3]);
   for(const t of dg.texts)text("DIM",t.x,t.y,t.size,t.s,t.rot);
   for(const t of pc.texts)text("TEXT",t.x+dx,t.y+dy,t.size,enLabel(t.s),0);
@@ -1367,6 +1451,23 @@ function buildDXF(o){const pieces=generate(type,o),lay=layout(pieces,o.bleed);
  d+=P(0,"SECTION")+P(2,"ENTITIES")+e+P(0,"ENDSEC")+P(0,"EOF");
  return new Blob([d],{type:"application/dxf"})}
 $("dlPdf").onclick=()=>{const o=opts();download(`paper-box-${fileTag(o)}.pdf`,buildPDF(o))};
+// A4列印討論圖（Lai 2026-12-19）：刀模圖+CAD尺寸+標題欄一頁黑白，依圖面自動選A4直/橫向
+function buildPrintSheet(){const o=opts();const svg=buildSVG(o,true,true);const lay=cur.lay;
+ const landscape=lay.w>=lay.h;
+ const pageW=landscape?297:210,pageH=landscape?210:297,margin=10,capH=17; // capH含標題列+安全邊距，避免溢出第二頁
+ const availW=pageW-margin*2,availH=pageH-margin*2-capH;
+ const scale=Math.min(availW/lay.w,availH/lay.h);
+ const wMm=(lay.w*scale).toFixed(1),hMm=(lay.h*scale).toFixed(1);
+ const pct=Math.round(scale*1000)/10;
+ const sized=svg.replace(/<svg ([^>]*?)width="[^"]*" height="[^"]*"/,`<svg $1width="${wMm}mm" height="${hMm}mm"`);
+ let st=document.getElementById("printPageStyle");
+ if(!st){st=document.createElement("style");st.id="printPageStyle";document.head.appendChild(st)}
+ st.textContent=`@page{size:A4 ${landscape?"landscape":"portrait"};margin:${margin}mm}`;
+ const spec=o.dims?`內徑 ${fmt(o.dims.inner)}／外徑 ${fmt(o.dims.outer)} mm`:`${o.L}×${o.W}×${o.H} mm`;
+ $("printSheet").innerHTML=`<p class="print-cap"><b>薄紙盒刀模圖（A4 討論圖）</b>　${spec}　紙厚 ${getPt(o.t)}pt／${o.t}mm　展開 ${lay.w.toFixed(1)}×${lay.h.toFixed(1)} mm　列印縮放 ${pct}%${Math.abs(scale-1)<0.005?"（實際尺寸 1:1）":"（非實際尺寸，尺寸以圖上數字為準）"}</p>`+sized;
+ return{landscape,scale,pct,layW:lay.w,layH:lay.h}}
+$("printA4").onclick=()=>{buildPrintSheet();window.print()};
+window.addEventListener("beforeprint",()=>{try{buildPrintSheet()}catch(e){}});
 function beamboxGuard(o){const r=beamboxLayout(o);if(r.overflow>0){alert(`Beambox 排不下：${o.qty} 套只有 ${r.setsFit} 套完整進 400×375 工作區。先減套數／縮小盒子／減邊距，再下載生產檔，避免漏件。`);return false}return true}
 $("dlBeamboxSvg").onclick=()=>{const o=opts();if(beamboxGuard(o))download(`beambox-${fileTag(o)}-qty${o.qty}-kerf${o.kerf}.svg`,new Blob([buildBeamboxSVG(o,true)],{type:"image/svg+xml"}))};
 $("dlBeamboxDxf").onclick=()=>{const o=opts();if(beamboxGuard(o))download(`beambox-${fileTag(o)}-qty${o.qty}-kerf${o.kerf}.dxf`,buildBeamboxDXF(o))};
@@ -1439,7 +1540,7 @@ function setParamValue(id,mmVal,partial){
   if(id==="cadTuck1"||id==="cadTuck2")return setParamValue("tuckDepth",v1-nd0,partial);
   if(id==="cadL1"||id==="cadL2"){$("L").value=String(Math.max(1,creaseToInput(v1)));return true}
   if(id==="cadW1"||id==="cadW2"){$("W").value=String(Math.max(1,creaseToInput(v1)));return true}
-  if(id==="cadWSeg"){$("W").value=String(Math.max(1,creaseToInput(v1+nd0)));return true}
+  if(id==="cadWSeg"||id==="cadWSegTop"){$("W").value=String(Math.max(1,creaseToInput(v1+nd0)));return true}
   if(id==="cadH"){$("H").value=String(Math.max(1,creaseToInput(v1)));return true}
   return false}
  const lim=cur?flapParams(cur.o).limits:null;
@@ -1456,13 +1557,14 @@ function paramDragMove(e){
  const cont=$(paramDrag.cont),svg=cont&&cont.querySelector("svg");if(!svg)return;
  const rect=svg.getBoundingClientRect();if(!rect.width||!rect.height)return;
  const o=cur.o,fp=flapParams(o),pl=cur.lay.placed[0];if(!pl)return;
- const px=(e.clientX-rect.left)/rect.width*cur.lay.w-pl.dx;
+ const absPx=(e.clientX-rect.left)/rect.width*cur.lay.w;
+ const px=absPx-pl.dx;
  const py=(e.clientY-rect.top)/rect.height*cur.lay.h-pl.dy;
  const L=o.L,W=o.W,H=o.H,g=fp.glueWidth,tuck=fp.tuckDepth,y0=W+tuck;
  const xs=[0,g,g+L,g+L+W,g+2*L+W,g+2*L+2*W],thumbCx=(xs[1]+xs[2])/2;
  let v=null;
  if(paramDrag.id==="tuckDepth")v=(py-H-2*W)/2; // 下插舌尖 y=H+2W+2*tuck，跟著滑鼠走
- else if(paramDrag.id==="glue"){if(paramDrag.startPx==null){paramDrag.startPx=px;paramDrag.startVal=g}v=paramDrag.startVal-(px-paramDrag.startPx)} // 倒轉：往外拉變寬、往內變窄（Lai 2026-12-18）
+ else if(paramDrag.id==="glue"){if(paramDrag.startPx==null){paramDrag.startPx=absPx;paramDrag.startVal=g}v=paramDrag.startVal-(absPx-paramDrag.startPx)} // 往外（左）拉變寬、往內變窄；錨定主圖後用絕對座標，把手1:1跟滑鼠（Lai 2026-12-19）
  else if(paramDrag.id==="glueAngle")v=90-Math.atan2(Math.max(0,py-y0),Math.max(1,g))*180/Math.PI;
  else if(paramDrag.id==="dustDepth")v=y0-py;
  else if(paramDrag.id==="tuckThumb")v=2*(px-thumbCx);
@@ -1517,16 +1619,16 @@ render();
 // A4 拼圖版面：工具格 tile 可拖移重排，排列存 localStorage（Lai 2026-12-18 自己移動）
 (function(){
  const board=document.getElementById("tileBoard");if(!board)return;
- const DEFAULT_ORDER=["panel-b04","panel-a01","panel-a02","panel-a03","panel-b03","panel-a05","panel-a04","lwhFig","panel-b01","panel-a06","panel-a07","panel-a08","panel-a09","beamboxBox","panel-a11"];
- const KEY="paper-box-tile-layout-v4";
+ const DEFAULT_ORDER=["panel-b04","panel-a09","panel-a01","panel-a02","panel-a03","panel-b03","panel-a05","panel-a04","lwhFig","panel-b01","panel-a06","panel-a07","panel-a08","beamboxBox","panel-a11"]; // A09緊貼B04刀模圖右邊（Lai 2026-12-19 確定圖後下載要在附近）
+ const KEY="paper-box-tile-layout-v5"; // v5: A09移到B04旁邊的新預設排列；舊v4只保留欄寬、排列用新預設
  const DEFAULT_SPANS={"panel-b04":8,"panel-a01":4,"panel-a02":2,"panel-a03":2,"panel-b03":4,"panel-a05":4,"panel-a04":6,"lwhFig":6,"panel-b01":12,"panel-a06":4,"panel-a07":4,"panel-a08":4,"panel-a09":4,"beamboxBox":4,"panel-a11":4};
  const tiles={};document.querySelectorAll(".panel").forEach(t=>{if(t.id)tiles[t.id]=t});
  let order=DEFAULT_ORDER.slice(),spans={...DEFAULT_SPANS};
  try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");
   if(saved&&Array.isArray(saved.order)&&saved.order.length===DEFAULT_ORDER.length&&DEFAULT_ORDER.every(id=>saved.order.includes(id)))order=saved.order;
   if(saved&&saved.spans)Object.keys(DEFAULT_SPANS).forEach(id=>{const v=parseInt(saved.spans[id],10);if(v>=1&&v<=12)spans[id]=v});
-  if(!saved){const old=JSON.parse(localStorage.getItem("paper-box-tile-order-v3")||"null");
-   if(Array.isArray(old)&&old.length===DEFAULT_ORDER.length&&DEFAULT_ORDER.every(id=>old.includes(id)))order=old}}catch(e){}
+  if(!saved){const old4=JSON.parse(localStorage.getItem("paper-box-tile-layout-v4")||"null");
+   if(old4&&old4.spans)Object.keys(DEFAULT_SPANS).forEach(id=>{const v=parseInt(old4.spans[id],10);if(v>=1&&v<=12)spans[id]=v})}}catch(e){}
  function boardCols(){return window.innerWidth<=640?1:window.innerWidth<=900?6:12}
  function effectiveSpan(span){const c=boardCols();return c===1?1:c===6?Math.max(1,Math.min(6,Math.ceil(span/2))):span}
  function applySpan(tile){const span=spans[tile.id]||4;tile.dataset.span=span;
@@ -1591,7 +1693,7 @@ render();
   board.insertBefore(dragging,after?target.nextElementSibling:target);queueLayout()});
  board.addEventListener("drop",e=>{e.preventDefault();save();queueLayout()});
  const reset=document.getElementById("resetLayout");
- if(reset)reset.addEventListener("click",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem("paper-box-tile-order-v3")}catch(e){}
+ if(reset)reset.addEventListener("click",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem("paper-box-tile-layout-v4");localStorage.removeItem("paper-box-tile-order-v3")}catch(e){}
   spans={...DEFAULT_SPANS};applyOrder(DEFAULT_ORDER);applyAllSpans();save();queueLayout()});
  applyOrder(order);applyAllSpans();layoutTiles();queueLayout();
  if(window.ResizeObserver){const ro=new ResizeObserver(queueLayout);
@@ -1599,4 +1701,5 @@ render();
  window.addEventListener("resize",()=>{applyAllSpans();queueLayout()});
 })();
 </script>
+<div id="printSheet" aria-hidden="true"></div>
 </body></html>
