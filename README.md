@@ -8,7 +8,7 @@
 
 ## 功能
 
-盒型 5 種：插舌盒、郵寄盒 Mailer（厚信封式）、天地蓋盒、枕頭盒、信封 Envelope（W×H、overlap 重疊、圓角、排版自動斜放省紙，C6 信封可斜放進 A4）。
+盒型 5 種：插舌盒、郵寄盒 Mailer（厚信封式）、天地蓋盒、枕頭盒、信封 Envelope（經典菱形：中央 W×H、左右三角翼深 W/2、上下五邊形翼深 H/2+overlap，overlap 預設 12.5mm、翼尖圓角 R7、排版自動斜放省紙）。
 
 - 先選內徑或外徑再填 L / W / H，單位 mm / cm 可切換，附 LWH 立體圖
   - 內徑＝要裝的東西／盒內空間；外徑＝含紙最外面的尺寸
@@ -35,7 +35,7 @@
 
 ## 範例
 
-`samples/` 內有插舌盒、郵寄盒、信封（C6 刀模＋A4 斜放排模）、A3 橫排模、Beambox 名片盒生產檔範例 SVG。
+`samples/` 內有插舌盒、郵寄盒、信封（210×148 刀模、C6 刀模＋A3 斜放排模）、A3 橫排模、Beambox 名片盒生產檔範例 SVG。
 
 ## 授權
 
@@ -51,7 +51,7 @@ Live demo: https://paper-box.ipaper.workers.dev/
 
 Made by iPaper (Taichung, Taiwan), open-sourced under the MIT License.
 
-Box types: tuck-end, mailer (thick envelope), lid-and-base, pillow box, envelope (W×H, overlap, corner radius, diagonal sheet placement to save paper; a C6 envelope fits A4 diagonally).
+Box types: tuck-end, mailer (thick envelope), lid-and-base, pillow box, envelope (classic diamond: W×H centre, side triangles W/2 deep, top/bottom pentagon flaps H/2+overlap, overlap 12.5mm and tip radius R7 by default, diagonal sheet placement to save paper).
 
 - Inner or outer dimensions (L/W/H, mm/cm), caliper in points (pt/mil) or mm
 - Glue flap tail tapered 5%, adjustable flap chamfer / tuck clearance / tuck corner radius
