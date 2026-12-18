@@ -601,7 +601,7 @@ function buildSVG(o,forFile){const pieces=generate(type,o),lay=layout(pieces,o.b
  const spec=o.dims?`內徑 INNER ${fmt(o.dims.inner)} / 外徑 OUTER ${fmt(o.dims.outer)} mm`:`${o.L}×${o.W}×${o.H} mm`;
  L.TEXT+=`<text x="${tx+4}" y="${ty+6.5}" font-size="5.2" font-weight="bold" fill="${C.TEXT}" stroke="none" font-family="${TEXT_FONT}">薄紙盒刀模圖 PAPER BOX DIELINE</text>`+
   `<text x="${tx+4}" y="${ty+15}" font-size="4.6" fill="${C.TEXT}" stroke="none" font-family="${TEXT_FONT}">${spec}</text>`+
-  `<text x="${tx+4}" y="${ty+23.5}" font-size="4.4" fill="${C.TEXT}" stroke="none" font-family="${TEXT_FONT}">紙厚 CALIPER ${getPt(o.t)}pt/${o.t}mm・出血 BLEED ${o.bleed}mm${o.bleedAuto?"(auto<"+o.bleedSet+")":""}・1:1・UNIT mm</text>`;
+  `<text x="${tx+4}" y="${ty+23.5}" font-size="4.4" fill="${C.TEXT}" stroke="none" font-family="${TEXT_FONT}">紙厚 CALIPER ${getPt(o.t)}pt/${o.t}mm・出血 BLEED ${o.bleed}mm${o.bleedAuto?"(auto&lt;"+o.bleedSet+")":""}・1:1・UNIT mm</text>`;
  let s=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:i="http://ns.adobe.com/AdobeIllustrator/10.0/" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="${lay.w}mm" height="${lay.h}mm" viewBox="0 0 ${lay.w} ${lay.h}">`;
  if(!forFile)s+=`<rect width="100%" height="100%" fill="white"/>`; // 下載檔不放白色底：Beam Studio 會變 #FFFFFF 圖層蓋住刀模無法分層
  if(forFile)s+=`<!-- Beam Studio import: choose Layer (not Color) to keep layer names CUT/CREASE/BLEED/GLUE/DIM/TEXT; Color mode names layers by hex (#FF8000=GLUE) as fallback. No background / no filled shapes: strokes only. CUT=red CREASE=blue BLEED=magenta GLUE=orange DIM=green(reference, hidden by default) TEXT=gray(bilingual zh/en notes, visible by default; toggle off by eye before laser, do not output) -->`;
