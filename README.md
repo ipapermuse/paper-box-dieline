@@ -14,7 +14,7 @@
   - 內徑＝要裝的東西／盒內空間；外徑＝含紙最外面的尺寸
   - 外徑 = 內徑 + 2×紙厚；摺線距 = 內徑 + 紙厚 = 外徑 − 紙厚（紙中線規則）
 - 紙厚用「條」（caliper point, pt / mil，1 條 = 0.0254 mm）或 mm 填，預設 UCCU Paper 9 條（0.2286 mm）、厚磅 25 條（0.635 mm），也可自填
-- 黏貼邊尾端自動斜切少 5%，斜切／插舌間隙／插舌圓角／防塵翼斜切參數空白 = auto、可自填
+- 黏貼邊尾端自動斜切少 5%，斜切／插舌間隙／插舌圓角／防塵翼斜切參數空白 = auto、可自填；插舌盒轉角梯形算紙厚（舌間隙 auto=紙厚、肩部 45° 缺口深 2×紙厚、摺線縮短內移、防塵翼根部內縮紙厚梯形讓位）
 - 出血 bleed 真偏移，聯集去重疊，小面板自動縮出血並明寫原因
 - 紙張排模：A4 / A3 / SRA3 直橫點選、自訂尺寸，算一張排幾套與利用率（格狀排模，不是緊湊 nesting）
 - FLUX Beambox 40W 生產模式：工作區 400×375 mm，kerf 補償、摺線 SCORE / PERF / GUIDE
@@ -54,7 +54,7 @@ Made by iPaper (Taichung, Taiwan), open-sourced under the MIT License.
 Box types: tuck-end, mailer (thick envelope), lid-and-base, pillow box, envelope (classic diamond: W×H centre, side triangles W/2 deep, top/bottom pentagon flaps H/2+overlap, overlap 12.5mm and tip radius R7 by default, diagonal sheet placement to save paper).
 
 - Inner or outer dimensions (L/W/H, mm/cm), caliper in points (pt/mil) or mm; in envelope mode the L field is disabled (greyed out, W×H only)
-- Glue flap tail tapered 5%, adjustable flap chamfer / tuck clearance / tuck corner radius
+- Glue flap tail tapered 5%, adjustable flap chamfer / tuck clearance / tuck corner radius; tuck-end corners are trapezoidal with caliper compensation (tuck clearance auto = caliper, 45° shoulder notch 2× caliper deep, shortened offset crease, dust-flap root relief)
 - True-offset bleed with union cleanup, auto-reduced bleed for small panels
 - Sheet layout for A4 / A3 / SRA3 (portrait/landscape) with sets-per-sheet and utilization
 - FLUX Beambox 40W production mode (400×375 mm), kerf compensation, score/perf/guide creases
