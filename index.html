@@ -656,19 +656,24 @@ function tuckBox(o){const{L,W,H}=o,fp=flapParams(o),g=fp.glueWidth,tuck=fp.tuckD
  // DUST 防塵翼梯形轉角（算紙厚）：stepSide 邊根部內縮 t、直邊讓位、45° 階梯 t→t+1→t+2 再斜到外邊；
  // 另一邊 45° 斜切 di 再斜到外邊。回傳由左根部經外邊到右根部的點（dir=-1 向北、+1 向南）。
  function dustPts(x0,x1,yRoot,dir,stepSide){
-  const pw=x1-x0,rv=clamp(dd*0.19,1.5,4),st=clamp(Math.max(dd*0.05,t),0.4,1); // 階梯步距隨紙厚
+  if(dd<=0.01)return[[x0,yRoot],[x1,yRoot]]; // 無防塵翼：根部就是外輪廓，不產生階梯點
+  const pw=x1-x0;
+  let rv=clamp(dd*0.19,1.5,4),st=clamp(Math.max(dd*0.05,t),0.4,1); // 階梯步距隨紙厚
   const stepOuter=clamp(di+3.02+t,0,Math.max(0,pw/2-1)),diagOuter=clamp(di+1.08+t,0,Math.max(0,pw/2-1)); // T=0.5時3.52/1.58，隨紙厚連動
+  st=Math.min(st,Math.max(0,(stepOuter-t)/2)); // 階梯橫向不超過外邊內縮
+  if(rv+2*st>dd){const k=dd/(rv+2*st);rv*=k;st*=k} // dd很小時階梯總深等比縮到翼深內，不超出外邊自交
+  const diEff=Math.min(di,dd); // 斜切45°深度不超過翼深，dd<di時在外邊截斷
   const leftStep=stepSide==="left";
   const lo=leftStep?stepOuter:diagOuter,ro=leftStep?diagOuter:stepOuter;
   const pts=[];
   // 左邊：根部 -> 外邊左角
   if(leftStep)pts.push([x0,yRoot],[x0+t,yRoot],[x0+t,yRoot+dir*rv],
     [x0+t+st,yRoot+dir*(rv+st)],[x0+t+2*st,yRoot+dir*(rv+2*st)],[x0+lo,yRoot+dir*dd]);
-  else pts.push([x0,yRoot],[x0+di,yRoot+dir*di],[x0+lo,yRoot+dir*dd]);
+  else pts.push([x0,yRoot],[x0+diEff,yRoot+dir*diEff],[x0+lo,yRoot+dir*dd]);
   // 外邊 -> 右邊根部
   if(!leftStep)pts.push([x1-ro,yRoot+dir*dd],[x1-t-2*st,yRoot+dir*(rv+2*st)],
     [x1-t-st,yRoot+dir*(rv+st)],[x1-t,yRoot+dir*rv],[x1-t,yRoot],[x1,yRoot]);
-  else pts.push([x1-ro,yRoot+dir*dd],[x1-di,yRoot+dir*di],[x1,yRoot]);
+  else pts.push([x1-ro,yRoot+dir*dd],[x1-diEff,yRoot+dir*diEff],[x1,yRoot]);
   return pts}
  // outline clockwise from glue tail top (tapered: tail = H*(1-glueTaper))
  // TUCK 舌側邊直邊、肩部水平（舌每邊窄 tc=auto 紙厚），尾端兩角圓角；DUST 梯形轉角見 dustPts
@@ -695,11 +700,13 @@ function tuckBox(o){const{L,W,H}=o,fp=flapParams(o),g=fp.glueWidth,tuck=fp.tuckD
   prims.push(P("cut",[[xs[1]+tc,y1+W],[xs[1]+sh,y1+W],[xs[1]+sh+nd,y1+W-nd]]))}
  prims.push(P("gluefill",[[0,y0+gi],[g,y0],[g,y1],[0,y1-gi]],true));
  for(let i=1;i<5;i++)prims.push(P("crease",[[xs[i],y0],[xs[i],y1]]));
- prims.push(P("crease",[[xs[2],y0],[xs[3],y0]]),P("crease",[[xs[3],y0],[xs[4],y0]]),
-  P("crease",[[xs[4],y0],[xs[5],y0]]),
+ // 防塵翼根部摺線避開 CUT 根部讓位段（長 t）：摺線從讓位段之後開始，不與切割線重疊重複加工；
+ // dd=0 無防塵翼時根部是外輪廓，不畫摺線。右側面下邊 xs4-xs5 是外輪廓、無翼，不畫摺線。
+ if(dd>0.01)prims.push(P("crease",[[xs[2]+t,y0],[xs[3],y0]]),P("crease",[[xs[4],y0],[xs[5]-t,y0]]),
+  P("crease",[[xs[3],y1],[xs[4]-t,y1]]));
+ prims.push(P("crease",[[xs[3],y0],[xs[4],y0]]),
   // 插舌摺線：兩端各縮 sh+nd、向蓋內移 nd=2t（Templatemaker 42 案例摺線長 30、內移 1mm）
   P("crease",[[xs[3]+sh+nd,y0-W+nd],[xs[4]-sh-nd,y0-W+nd]]),
-  P("crease",[[xs[3],y1],[xs[4],y1]]),P("crease",[[xs[4],y1],[xs[5],y1]]),
   P("crease",[[xs[1],y1],[xs[2],y1]]),
   P("crease",[[xs[1]+sh+nd,y1+W-nd],[xs[2]-sh-nd,y1+W-nd]]));
  const names=["黏貼邊","正面","側面","背面","側面"];
