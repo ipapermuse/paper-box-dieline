@@ -279,7 +279,7 @@ header .note-fold>summary{color:#d8cfbc}header .note-fold[open]>summary{color:#f
  .presets button{font-size:14px;padding:5px 9px;margin-bottom:5px}
  .step-note{display:none}
  .note-fold{margin:6px 0;padding:5px 9px;font-size:14px}
- #panel-b04,#panel-b01{position:sticky;top:0;height:calc(100dvh - 108px);display:flex;flex-direction:column;z-index:2}
+ #panel-b04,#panel-b01{position:relative;top:auto;height:min(64dvh,1500px);display:flex;flex-direction:column;z-index:2}
  #panel-b01{display:none}
  body.show-b01 #panel-b01{display:flex}
  body.show-b01 #panel-b04{display:none}
@@ -338,11 +338,12 @@ main.board.flow-mode{grid-auto-flow:dense}
 .tile-drop-indicator span{position:absolute;top:4px;left:6px;background:#171512;color:#f7f3ea;font-size:12px;font-weight:700;padding:2px 7px;white-space:nowrap}
 .panel.dragging{opacity:.94;outline:2px solid var(--gold);outline-offset:2px;box-shadow:0 18px 40px rgba(23,21,18,.28);z-index:60}
 #panel-b04.free-pos,#panel-b01.free-pos{position:relative;top:auto}
+/* L形版面（Lai 2026-12-19：拆成2欄不對，預計L形，B04幾乎無法動）：B04左上大圖不sticky不滿屏高，控制右欄+下欄；每格含B04可拖可resize */
 @media(max-width:640px){main.board>.panel{grid-row:auto!important}}
 </style></head><body>
 <header><h1>薄紙盒刀模產生器</h1>
 <details class="note-fold"><summary>說明：工具用途與尺寸定義（點開）</summary><p>給薄紙、卡紙、包裝紙用，不是雷射板材。板材靠指接榫與切縫補償；薄紙靠摺線、黏貼邊、插舌與防塵翼。這裡直接產生刀模展開圖：切割線、摺線、出血、黏貼邊、絲向，刀模圖照 CAD 工業標準畫：黑白線條、圖層分 CUT（切割）／CREASE（摺線）／BLEED（出血）／GLUE（黏貼邊）／DIM（尺寸標註），附整體與分段尺寸標註、圖框與標題欄，輸出 SVG / DXF / PDF（mm，100% 尺寸）。所有尺寸欄位都標單位，可切換 <b>mm（公釐）／cm（公分）</b> 填寫（1 cm = 10 mm），下載的 SVG／DXF／PDF 永遠是實際 mm。尺寸先選單位，再選<b>內徑</b>或<b>外徑</b>；預計都用<b>內徑＝商品尺寸／要裝商品的尺寸</b>填，外徑是含紙厚、盒子最外面的尺寸，系統自動換算紙厚。<br><b>本工具專給 iPaper 與 Beambox 用；Templatemaker 只參考成熟幾何，不是照抄其尺寸定義。</b><b>iPaper 生產機：FLUX Beambox（CO2 40W，工作區 400×375mm，Beam Studio／LightBurn，SVG／DXF／PDF）。</b>下方有 Beambox 生產模式：工作區檢查、排版、切縫補償、摺線刻痕分層。</p></details></header>
-<div class="board-toolbar"><span class="bt-title">工作流程</span><small class="workflow-strip"><span class="wf"><b>① 第一步：商品尺寸</b><span>填要裝商品的長／寬／高（A04），刀模圖即時出來</span></span><span class="wf-arrow">→</span><span class="wf"><b>② 第二步：圖上進階調整</b><span>在 B04／B01 圖上拖金色圓點，調 R 角、黏貼邊多一點／少一點、防塵翼多一點／少一點</span></span><span class="wf-arrow">→</span><span class="wf"><b>③ 第三步：下載刀模</b><span>確定圖後在 B04 右邊 A09 下載 SVG／DXF／PDF</span></span><span>12 欄拼圖格：用 ⠿ 拖到任意格位佔位、其他擠下去、原位留空；每格右邊／右下角拖拉放大縮小 1–12 欄，雙擊填滿 12 欄；長說明都已內折，點開才看。</span></small><button type="button" id="pairH" title="A04 商品尺寸與 B02 立體圖左右並排">A04/B02 左右排</button><button type="button" id="pairV" title="A04 商品尺寸與 B02 立體圖上下疊排">A04/B02 上下排</button><button type="button" id="toggleB01">全寬圖 B01</button><button type="button" id="resetLayout">重置預設排列</button></div>
+<div class="board-toolbar"><span class="bt-title">工作流程</span><small class="workflow-strip"><span class="wf"><b>① 第一步：商品尺寸</b><span>填要裝商品的長／寬／高（A04），刀模圖即時出來</span></span><span class="wf-arrow">→</span><span class="wf"><b>② 第二步：圖上進階調整</b><span>在 B04／B01 圖上拖金色圓點，調 R 角、黏貼邊多一點／少一點、防塵翼多一點／少一點</span></span><span class="wf-arrow">→</span><span class="wf"><b>③ 第三步：下載刀模</b><span>確定圖後在右欄 A09 下載 SVG／DXF／PDF</span></span><span>L 形人體工學版面（F/Z pattern）：左上 B04 主工作區、右上次要控制、右下 A09 下載終點、左下低頻工具；12 欄拼圖格每格（含 B04）用 ⠿ 拖到任意格位佔位、其他擠下去、原位留空，右邊／右下角拖拉放大縮小 1–12 欄，B04 右下角還可拉高度，雙擊填滿 12 欄。</span></small><button type="button" id="pairH" title="A04 商品尺寸與 B02 立體圖左右並排">A04/B02 左右排</button><button type="button" id="pairV" title="A04 商品尺寸與 B02 立體圖上下疊排">A04/B02 上下排</button><button type="button" id="toggleB01">全寬圖 B01</button><button type="button" id="resetLayout">重置預設排列</button></div>
 <main class="board" id="tileBoard">
 <section class="card layout-col">
 <div class="panel" id="panel-a01"><h2 class="panel-title"><span class="panel-code">A01</span>盒型</h2>
@@ -375,7 +376,7 @@ main.board.flow-mode{grid-auto-flow:dense}
 <p><small id="modeNote"><b>內徑＝商品尺寸</b>；好裝每邊 +0.5–1mm。</small></p>
 </div>
 <div class="panel" id="panel-a04"><h2 class="panel-title"><span class="panel-code">A04</span><span class="step-badge">① 第一步</span>商品尺寸 L／W／H（<span id="dimModeLabel">內徑（商品尺寸）</span>）</h2><p class="step-note"><b>先填要裝商品的長、寬、高。</b>填完不用按確認，左上刀模圖會即時出來；點欄位時 B02 立體圖會亮起對應位置。</p>
-<details class="note-fold"><summary>說明：立體圖與雙刀模圖（點開）</summary><p><small>B02 立體圖和 A04 左右相鄰；點 L／W／H 欄位，立體圖會亮起對應位置。刀模圖有兩個：B01 全寬、B04 佔 2/3，兩圖同步。</small></p></details>
+<details class="note-fold"><summary>說明：立體圖與雙刀模圖（點開）</summary><p><small>B02 立體圖和 A04 左右相鄰；點 L／W／H 欄位，立體圖會亮起對應位置。刀模圖有兩個：B01 全寬、B04 左上大圖佔 8 欄，兩圖同步；控制在右欄與 B04 下欄成 L 形。</small></p></details>
 <div class="row">
 <div class="field-cell"><label id="labL">L 正面寬（mm）</label><input id="L" type="number" value="150" min="5" step="0.5"></div>
 <div class="field-cell"><label id="labW">W 深（mm）</label><input id="W" type="number" value="60" min="5" step="0.5"></div>
@@ -435,7 +436,7 @@ main.board.flow-mode{grid-auto-flow:dense}
 <div class="actions"><button id="dlSheetSvg" class="alt">下載紙張排模 SVG（排滿一張）</button></div>
 <details class="note-fold"><summary>說明：紙張排模與絲向（點開）</summary><p><small>目前是格狀排模、不是緊湊 nesting（Beam Studio 裡有排模，要緊湊在那邊排）；排模不旋轉刀模（保絲向）；紙轉直／橫，絲向跟著紙轉，買紙時確認絲向。下載的排模 SVG 是生產線（CUT 紅／SCORE 藍），匯入 Beam Studio 選 Layer 保留圖層名。</small></p></details>
 </div>
-<div class="panel" id="panel-a09"><h2 class="panel-title"><span class="panel-code">A09</span><span class="step-badge step2">③ 確定圖後</span>下載刀模</h2><p class="step-note">圖確定了就在這裡下載，不用再往下找；A09 預設排在 B04 刀模圖右邊。</p>
+<div class="panel" id="panel-a09"><h2 class="panel-title"><span class="panel-code">A09</span><span class="step-badge step2">③ 確定圖後</span>下載刀模</h2><p class="step-note">圖確定了就在這裡下載，不用再往下找；A09 預設排在右下下載終點，照 F/Z 視線最後到達。</p>
 <div class="actions">
 <button id="dlSvg">下載 SVG 刀模</button>
 <button id="dlDxf" class="alt">下載 DXF 刀模</button>
@@ -1870,15 +1871,16 @@ render();
 // 格位＋欄寬存 localStorage；重置回 4K 一屏預設。手機維持上下堆疊、↑↓重排。
 (function(){
  const board=document.getElementById("tileBoard");if(!board)return;
- const DEFAULT_ORDER=["panel-b04","panel-a01","panel-a09","panel-a04","lwhFig","panel-b03","panel-a06","panel-a02","panel-a03","panel-a05","panel-a07","panel-a08","beamboxBox","panel-a11","panel-b01"]; // 4K一屏：左B04、右常用控制與A09下載第一屏
- const KEY="paper-box-tile-layout-v9"; // v9: 12欄格自由格位 pos{col,row}+spans，B04佔8欄右邊4欄（Lai 2026-12-19：不是二大欄位）
- const DEFAULT_SPANS={"panel-b04":8,"panel-a01":4,"panel-a09":4,"panel-a04":2,"lwhFig":2,"panel-b03":4,"panel-a06":2,"panel-a02":2,"panel-a03":2,"panel-a05":2,"panel-a07":4,"panel-a08":4,"beamboxBox":4,"panel-a11":4,"panel-b01":12}; // 12欄格：B04 8欄＋右邊4欄，每格拖拉可調1-12欄
+ const DEFAULT_ORDER=["panel-b04","panel-a01","panel-a04","panel-b03","panel-a06","panel-a02","panel-a03","panel-a09","lwhFig","panel-a07","panel-a05","panel-a08","beamboxBox","panel-a11","panel-b01"]; // 人體工學F/Z：左上B04主工作區、右上次要控制、右下A09下載終點、左下低頻
+ const KEY="paper-box-tile-layout-v10"; // v10: L形預設（B04左上8欄、右欄4欄、下欄控制），舊二大欄排列不遷移
+ const DEFAULT_SPANS={"panel-b04":8,"panel-a01":4,"panel-a04":4,"panel-b03":4,"panel-a06":4,"panel-a02":2,"panel-a03":2,"panel-a09":4,"lwhFig":3,"panel-a07":5,"panel-a05":4,"panel-a08":4,"beamboxBox":4,"panel-a11":4,"panel-b01":12}; // 右上控制4欄、右下A09終點、左下低頻，每格1-12欄
  const tiles={};document.querySelectorAll(".panel").forEach(t=>{if(t.id)tiles[t.id]=t});
- let order=DEFAULT_ORDER.slice(),spans={...DEFAULT_SPANS},pos=null,rowSpans={};
+ let order=DEFAULT_ORDER.slice(),spans={...DEFAULT_SPANS},pos=null,rowSpans={},b04H=null;
  try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");
   if(saved&&saved.pos&&DEFAULT_ORDER.every(id=>saved.pos[id]&&saved.pos[id].col>=1&&saved.pos[id].row>=1))pos=saved.pos;
   if(saved&&Array.isArray(saved.order)&&saved.order.length===DEFAULT_ORDER.length&&DEFAULT_ORDER.every(id=>saved.order.includes(id)))order=saved.order;
   if(saved&&saved.spans)Object.keys(DEFAULT_SPANS).forEach(id=>{const v=parseInt(saved.spans[id],10);if(v>=1&&v<=12)spans[id]=v});
+  if(saved&&saved.b04H>=320&&saved.b04H<=2400)b04H=saved.b04H;
  }catch(e){}
  function explicitMode(){return window.innerWidth>=1100}
  function boardCols(){return window.innerWidth<=640?1:window.innerWidth<=900?6:12}
@@ -1906,7 +1908,7 @@ render();
  function applyOrder(list){list.forEach(id=>{if(tiles[id])board.appendChild(tiles[id])});
   board.querySelectorAll(":scope > section").forEach(sec=>sec.remove())}
  function save(){try{const sorted=pos?Object.keys(tiles).sort((a,b)=>(pos[a].row-pos[b].row)||(pos[a].col-pos[b].col)):order;
-  localStorage.setItem(KEY,JSON.stringify({pos,spans,order:sorted}))}catch(e){}}
+  localStorage.setItem(KEY,JSON.stringify({pos,spans,order:sorted,b04H}))}catch(e){}}
  function rectOf(id){return{col:pos[id].col,row:pos[id].row,w:spans[id]||4,h:rowSpans[id]||1}}
  function overlaps(a,b){if(a==="panel-b01"||b==="panel-b01")return false; // B01全寬圖切換覆蓋，不擠走其他格
   const A=rectOf(a),B=rectOf(b);
@@ -1927,7 +1929,7 @@ render();
     if(newRow>pos[mover].row){pos[mover].row=newRow;applyPos(tiles[mover]);changed=true;any=true}}}
   return any}
  function layoutTiles(fixed){const m=metrics();
-  Object.values(tiles).forEach(t=>{const h=t.scrollHeight||t.getBoundingClientRect().height;
+  Object.values(tiles).forEach(t=>{const h=t.offsetHeight||t.scrollHeight;
    rowSpans[t.id]=Math.max(1,Math.ceil((h+m.gapY)/m.rowUnit))});
   if(explicitMode()&&pos){resolve(fixed);Object.values(tiles).forEach(applyPos)}
   else Object.values(tiles).forEach(t=>{t.style.gridRowEnd="span "+rowSpans[t.id]})}
@@ -1948,8 +1950,29 @@ render();
   if(!out["panel-b01"]&&out["panel-b04"])out["panel-b01"]={...out["panel-b04"]};
   Object.keys(out).forEach(id=>{if(!out[id])out[id]={col:1,row:1}});
   board.classList.remove("flow-mode");return out}
+ // L形預設格位：B04左上(1欄起,8欄)、右欄(9欄起,4欄)直向堆疊、下欄在B04正下方橫向排
+ function defaultLPositions(){board.scrollTop=0;board.scrollLeft=0;
+  board.classList.add("flow-mode");
+  Object.values(tiles).forEach(t=>{t.style.gridColumn="span "+effectiveSpan(spans[t.id]||4);t.style.gridRow=""});
+  if(b04H&&tiles["panel-b04"])tiles["panel-b04"].style.height=b04H+"px";
+  layoutTilesFlow();void board.offsetHeight;
+  const rs=id=>rowSpans[id]||1,out={};
+  out["panel-b04"]={col:1,row:1};out["panel-b01"]={col:1,row:1};
+  // F/Z人體工學：右上次要控制直向堆疊，A09下載固定右欄最後（右下終點）
+  let r=1;["panel-a01","panel-a04","panel-b03","panel-a06"].forEach(id=>{out[id]={col:9,row:r};r+=rs(id)});
+  out["panel-a02"]={col:9,row:r};out["panel-a03"]={col:11,row:r};r+=Math.max(rs("panel-a02"),rs("panel-a03"));
+  out["panel-a09"]={col:9,row:Math.max(r,1+rs("panel-b04")-rs("panel-a09"))}; // 與B04下緣對齊的下載終點
+  const rightBottom=out["panel-a09"].row+rs("panel-a09");
+  // 左下低頻：B02/A07備用、換算、排模、Beambox、注意
+  let br=1+rs("panel-b04");
+  const bottomRow=(ids,cols)=>{let h=0;ids.forEach((id,i)=>{out[id]={col:cols[i],row:br};h=Math.max(h,rs(id))});br+=h};
+  bottomRow(["lwhFig","panel-a07"],[1,4]);
+  bottomRow(["panel-a05","panel-a08"],[1,5]);
+  br=Math.max(br,rightBottom);
+  bottomRow(["beamboxBox","panel-a11"],[1,5]);
+  board.classList.remove("flow-mode");return out}
  function layoutTilesFlow(){const m=metrics();
-  Object.values(tiles).forEach(t=>{const h=t.scrollHeight||t.getBoundingClientRect().height;
+  Object.values(tiles).forEach(t=>{const h=t.offsetHeight||t.scrollHeight;
    rowSpans[t.id]=Math.max(1,Math.ceil((h+m.gapY)/m.rowUnit));
    t.style.gridRowEnd="span "+rowSpans[t.id]})}
  function moveTile(tile,dir){ // ↑↓：桌面往上/下移格位（擠下重疊格）；手機順序重排
@@ -2018,22 +2041,23 @@ render();
   tools.append(badge,handle,up,down);title.appendChild(tools);
   const rz=document.createElement("div");rz.className="tile-resize";rz.tabIndex=0;rz.setAttribute("role","slider");
   rz.setAttribute("aria-label","拖拉調整 "+code+" 欄寬，1到12欄");rz.title="拖拉調整欄寬（1–12欄吸附）；雙擊填滿12欄；方向鍵也可調";
-  const corner=document.createElement("div");corner.className="tile-resize-corner";corner.title=rz.title;
+  const corner=document.createElement("div");corner.className="tile-resize-corner";corner.title=(tile.id==="panel-b04"||tile.id==="panel-b01")?"拖拉調整欄寬與圖高（1–12欄吸附）":rz.title;
   let prevSpan=null,prevCol=null;
   function setSpan(v,saveIt,fill){v=Math.max(1,Math.min(12,Math.round(v)));
    if(explicitMode()&&pos&&pos[tile.id]&&v>13-pos[tile.id].col)pos[tile.id].col=13-v; // 放大到12欄整格左移貼齊
    spans[tile.id]=v;applyPos(tile);layoutTiles(new Set([tile.id]));
    if(saveIt)save();queueLayout()}
-  function startResize(e){if(boardCols()===1)return;e.preventDefault();e.stopPropagation();
+  function startResize(e,isCorner){if(boardCols()===1)return;e.preventDefault();e.stopPropagation();
    const cols=boardCols(),br=board.getBoundingClientRect(),cs=getComputedStyle(board);
    const padL=parseFloat(cs.paddingLeft)||0,padR=parseFloat(cs.paddingRight)||0,gap=parseFloat(cs.columnGap)||12;
-   const unit=((br.width-padL-padR)+gap)/cols,startX=e.clientX,startSpan=spans[tile.id]||4;
+   const unit=((br.width-padL-padR)+gap)/cols,startX=e.clientX,startY=e.clientY,startSpan=spans[tile.id]||4,startH=tile.getBoundingClientRect().height;
    tile.classList.add("resizing");
-   function mv(ev){setSpan(startSpan+((ev.clientX-startX)/unit)*(12/cols),false)}
+   function mv(ev){setSpan(startSpan+((ev.clientX-startX)/unit)*(12/cols),false);
+     if(isCorner&&(tile.id==="panel-b04"||tile.id==="panel-b01")){b04H=Math.max(320,Math.min(window.innerHeight*0.92,startH+(ev.clientY-startY)));tile.style.height=b04H+"px";layoutTiles(new Set([tile.id]))}}
    function up2(){tile.classList.remove("resizing");save();queueLayout();
     window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up2)}
    window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up2)}
-  rz.addEventListener("pointerdown",startResize);corner.addEventListener("pointerdown",startResize);
+  rz.addEventListener("pointerdown",e=>startResize(e,false));corner.addEventListener("pointerdown",e=>startResize(e,true));
   rz.addEventListener("dblclick",e=>{e.preventDefault();const cur=spans[tile.id]||4;
    if(cur<12){prevSpan=cur;prevCol=pos&&pos[tile.id]?pos[tile.id].col:null;setSpan(12,true,true)}
    else{if(prevCol&&pos&&pos[tile.id])pos[tile.id].col=prevCol;
@@ -2057,12 +2081,13 @@ render();
  if(pairH)pairH.addEventListener("click",()=>setPair("h"));
  if(pairV)pairV.addEventListener("click",()=>setPair("v"));
  const reset=document.getElementById("resetLayout");
- if(reset)reset.addEventListener("click",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem("paper-box-tile-layout-v8");localStorage.removeItem("paper-box-tile-layout-v7");localStorage.removeItem("paper-box-tile-layout-v6");localStorage.removeItem("paper-box-tile-layout-v4");localStorage.removeItem("paper-box-tile-order-v3")}catch(e){}
-  spans={...DEFAULT_SPANS};order=DEFAULT_ORDER.slice();applyOrder(order);
-  pos=explicitMode()?measureFlowPositions():null;
+ if(reset)reset.addEventListener("click",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem("paper-box-tile-layout-v9");localStorage.removeItem("paper-box-tile-layout-v8");localStorage.removeItem("paper-box-tile-layout-v7");localStorage.removeItem("paper-box-tile-layout-v6");localStorage.removeItem("paper-box-tile-layout-v4");localStorage.removeItem("paper-box-tile-order-v3")}catch(e){}
+  spans={...DEFAULT_SPANS};b04H=null;if(tiles["panel-b04"])tiles["panel-b04"].style.height="";order=DEFAULT_ORDER.slice();applyOrder(order);
+  pos=explicitMode()?defaultLPositions():null;
   applyAll();layoutTiles();save();queueLayout()});
  applyOrder(order);
- if(explicitMode()&&!pos)pos=measureFlowPositions();
+ if(b04H&&tiles["panel-b04"])tiles["panel-b04"].style.height=b04H+"px";
+ if(explicitMode()&&!pos)pos=defaultLPositions();
  applyAll();layoutTiles();queueLayout();save();
  if(window.ResizeObserver){const ro=new ResizeObserver(queueLayout);
   Object.values(tiles).forEach(t=>ro.observe(t))}
