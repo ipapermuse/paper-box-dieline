@@ -372,3 +372,9 @@
 - 12 欄自由拼圖每格含 B04 可拖可 resize 1–12 欄；B04/B01 右下角拖拉同時調欄寬與圖高，圖高存 localStorage。localStorage 改 v10，舊二大欄排列不遷移，開啟即 L 形預設，重置回 L 形。
 - 修 rowSpan 用 scrollHeight 高估 B04 列高造成 B04 下方大空隙，改 offsetHeight。
 - Chromium 3840×2160 實測 l-layout-test.mjs：B04 col1/row1/span8 2532×1382、右上控制 col9、A09 col9 下緣 1480 與 B04 下緣 1481 對齊、B02/A07 在 B04 下方左下；拖 B04 把手 1/1→3/11 佔位擠下其他格；右下角 resize span 8→6、高 1382→1182；重置回 L 形。截圖 l-layout-test.png。備份 *.bak-20261219-l-layout。
+
+## 2026-12-19 B04 上下高度調整（Lai：B04 上下無法調整）
+
+- 根源：高度只能抓右下角 30px 小角，且 preview-wrap 不是 flex 子項，SVG 以原始高度溢出 B04 面板，拉高低圖面不跟著縮放。
+- 修法：B04/B01 整條下邊新增 24px 高 ns-resize 把手（中央雙線握把、鍵盤上下鍵可調），右下角保留同時調欄寬與高度；高度同步 B04/B01 並存 localStorage。preview-wrap 改 flex 佔滿剩餘高度，SVG height 100% 等比縮放不溢出。
+- Chromium 3840×2160 實測 b04-height-test.mjs：下邊把手寬 2482px；上拉面板 1382→1062px、SVG 1141→821px；下拉面板→1302px、SVG→1061px；右下角上拉面板→1142px；重載後高度 1142px 保存。截圖 b04-height-test.png。備份 *.bak-20261219-b04-height。
