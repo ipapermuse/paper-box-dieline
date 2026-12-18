@@ -62,10 +62,10 @@ small{color:var(--muted);line-height:1.6}footer{max-width:1180px;margin:auto;pad
 <section class="card">
 <h2>1. 選盒型</h2>
 <div class="types" id="types">
-<button data-t="tuck" class="on">插舌盒</button><button data-t="drawer">抽屜盒</button>
+<button data-t="tuck" class="on">插舌盒</button><button data-t="mailer">郵寄盒 Mailer</button>
 <button data-t="lidbase">天地蓋盒</button><button data-t="pillow">枕頭盒</button>
 </div>
-<p><small>方向：插舌／枕頭盒 L=正面寬、W=深、H=高；抽屜／天地蓋平放時 L=長、W=寬、H=盒高，數字自己對應填。</small></p><label>常用尺寸（點了自動切到外徑，mm）</label>
+<p><small>方向：插舌／枕頭盒 L=正面寬、W=深、H=高；郵寄盒 L=袋口長、W=袋身深、H=厚度（牆高）；天地蓋平放時 L=長、W=寬、H=盒高，數字自己對應填。郵寄盒是厚信封式（Templatemaker mailer）：裝卡片、種子包、照片等扁平但有厚度的東西，蓋片蓋下用膠帶封口。</small></p><label>常用尺寸（點了自動切到外徑，mm）</label>
 <div class="presets">
 <button data-p="155,30,215">A5 筆記本盒 155×30×215 mm</button>
 <button data-p="175,25,55">鋼筆盒 175×25×55 mm</button>
@@ -136,6 +136,9 @@ small{color:var(--muted);line-height:1.6}footer{max-width:1180px;margin:auto;pad
 <div><label>TUCK 插舌每邊間隙（mm，舌比面板每邊窄）</label><input id="tuckClear" type="number" value="" placeholder="auto 4" min="0" max="20" step="0.5"></div>
 <div><label>TUCK 插舌尾端圓角半徑（mm，0=尖角）</label><input id="tuckRadius" type="number" value="" placeholder="auto（依舌深）" min="0" max="15" step="0.5"></div>
 <div><label>DUST 防塵翼每邊斜切（mm，外邊每邊內縮）</label><input id="dustInset" type="number" value="" placeholder="auto 3" min="0" max="20" step="0.5"></div>
+<div><label>MAILER 蓋片重疊 overlap（mm，蓋片深度，只影響郵寄盒）</label><input id="mailerOverlap" type="number" value="" placeholder="auto（依厚度）" min="0" max="80" step="1"></div>
+<div><label>MAILER 拇指孔寬 thumb hole（mm，0=無，只影響郵寄盒）</label><input id="mailerThumb" type="number" value="" placeholder="auto 20" min="0" max="60" step="1"></div>
+<div><label>MAILER 蓋片角度 flap angle（°，90=直邊，只影響郵寄盒）</label><input id="mailerAngle" type="number" value="" placeholder="auto 80" min="45" max="90" step="1"></div>
 </div>
 <p><small id="flapInfo"></small></p>
 <label>紙張排模（一張紙排幾模，點規格；直＝直式、橫＝橫式）</label>
@@ -198,7 +201,7 @@ small{color:var(--muted);line-height:1.6}footer{max-width:1180px;margin:auto;pad
 <div id="info"></div><div id="preview"></div></div>
 </section>
 </main>
-<footer>薄紙盒刀模產生器（試作版）・純前端計算，尺寸不送伺服器・盒型：插舌盒／抽屜盒／天地蓋盒／枕頭盒・iPaper 生產機 FLUX Beambox（400×375mm）生產模式已內建；正式量產前先試切試摺，校 kerf 與 SCORE 功率。</footer>
+<footer>薄紙盒刀模產生器（試作版）・純前端計算，尺寸不送伺服器・盒型：插舌盒／郵寄盒 Mailer／天地蓋盒／枕頭盒・iPaper 生產機 FLUX Beambox（400×375mm）生產模式已內建；正式量產前先試切試摺，校 kerf 與 SCORE 功率。</footer>
 
 <script id="core">
 "use strict";
@@ -215,9 +218,8 @@ function convertDims(mode,L,W,H,t){
  const crease=inner.map(v=>v+t);
  const r3=n=>Math.round(n*1000)/1000; // 顯示到千分位：外徑150/25條摺線距149.365 不被四捨五入吃掉
  return{mode,t,input:inp.map(r3),inner:inner.map(r3),outer:outer.map(r3),crease:crease.map(r3)}}
-// 抽屜外套／天地蓋上蓋另加滑動間隙，最大外徑比名義外徑略大
+// 天地蓋上蓋另加套合間隙，最大外徑比名義外徑略大
 function maxOuter(type,dims){const o=dims.outer.slice(),t=dims.t;
- if(type==="drawer"){o[0]=r2(o[0]+2*t+1.6);o[2]=r2(o[2]+2*t+1.6)}
  if(type==="lidbase"){o[0]=r2(o[0]+2*t+2);o[1]=r2(o[1]+2*t+2)}
  return o}
 
@@ -288,14 +290,53 @@ function tray(L,W,H,label){const tab=Math.min(H*.85,18),prims=[],texts=[];
   T((x0+x1)/2,y1+H/2+2,"後牆",5),T(H/2,(y0+y1)/2,"側牆",5),T(x1+H/2,(y0+y1)/2,"側牆",5),
   T(x0-tab/2,H/2+2,"黏",4.5),T(x1+tab/2,H/2+2,"黏",4.5));
  return{name:label,prims,texts,note:"四牆立起，角落小耳朵（黏）貼在側牆內側。"}}
-function sleeve(o){const{L,W,H,glue:g,t}=o,fp=flapParams(o),c=t+0.8,Lp=L+2*c,Hp=H+2*c,gi=W*fp.glueTaper/2;
- const xs=[0,g,g+Lp,g+Lp+Hp,g+2*Lp+Hp,g+2*Lp+2*Hp],prims=[],texts=[];
- // 黏貼邊尾端斜切：尾端邊長 = W*(1-glueTaper)，上下各內縮一半
- prims.push(P("cut",[[0,gi],[g,0],[xs[5],0],[xs[5],W],[g,W],[0,W-gi]],true,true));
- prims.push(P("gluefill",[[0,gi],[g,0],[g,W],[0,W-gi]],true));
- for(let i=1;i<5;i++)prims.push(P("crease",[[xs[i],0],[xs[i],W]]));
- ["黏貼邊","正面","側面","背面","側面"].forEach((s,i)=>texts.push(T((xs[i]+xs[i+1])/2,W/2,s,6)));
- return{name:"抽屜盒・外套",prims,texts,note:`外套兩端開口；內抽屜從開口滑入。外套已加紙厚＋0.8mm 間隙。GLUE 尾端斜切少 ${Math.round(fp.glueTaper*1000)/10}%（空白=auto 5%）。`}}
+// 郵寄盒 Mailer（Templatemaker mailer 厚信封式，Lai 2026-12-18 指示取代抽屜盒）：
+// 一件式：蓋片（重疊 overlap、角度 flap angle、圓角）→上蓋（左右防塵翼）→後牆→底（左右側牆）→前牆（拇指孔 thumb hole）。
+// L=袋口長、W=袋身深、H=厚度（牆高）；角落小耳朵（黏）貼側牆內側，蓋下後膠帶封口。
+function mailerParams(o){const H=o.H;
+ const overlap=clamp(o.mailerOverlap==null?clamp(H*0.9,12,35):o.mailerOverlap,0,80);
+ const thumb=clamp(o.mailerThumb==null?20:o.mailerThumb,0,60);
+ const angle=clamp(o.mailerAngle==null?80:o.mailerAngle,45,90);
+ return{overlap,thumb,angle,overlapAuto:o.mailerOverlap==null,thumbAuto:o.mailerThumb==null,angleAuto:o.mailerAngle==null}}
+function mailer(o){const{L,W,H}=o,fp=flapParams(o),mp=mailerParams(o);
+ const S=H,x0=0,x1=S,x2=S+L,x3=L+2*S;
+ const Df=mp.overlap,yFlap=0,yLid=Df,yBack=yLid+W,yBot=yBack+H,yFront=yBot+W,yEnd=yFront+H;
+ const inset=Df>0?Math.min(L/2-2,Df/Math.tan(mp.angle*Math.PI/180)):0;
+ const di=clamp(fp.dustInset,0,Math.max(0,W/2-1)),gi=H*fp.glueTaper/2;
+ const tr=clamp(fp.tuckRadius,0,Math.min(Math.max(Df,0),L/4));
+ const thumbR=clamp(mp.thumb/2,0,Math.min(L/4,H*0.85));
+ const cx=(x1+x2)/2,prims=[],texts=[];
+ // 外輪廓：蓋片梯形（圓角）→上蓋防塵翼→後牆黏耳→側牆→前牆黏耳→前牆拇指孔半圓缺口→右側鏡像回來
+ const arc=[];if(thumbR>0.5)for(let i=1;i<10;i++){const a=Math.PI*i/10;arc.push([cx-thumbR+2*thumbR*i/10,yEnd-thumbR*Math.sin(a)])}
+ const out=[
+  ...filletPts([x1,yLid],[x1+inset,yFlap],[x2-inset,yFlap],tr),
+  ...filletPts([x1+inset,yFlap],[x2-inset,yFlap],[x2,yLid],tr),
+  [x3,yLid+di],[x3,yBack-di],[x2,yBack],
+  [x3,yBack+gi],[x3,yBot-gi],[x2,yBot],
+  [x3,yBot],[x3,yFront],[x2,yFront],
+  [x3,yFront+gi],[x3,yEnd-gi],[x2,yEnd],
+  [cx+thumbR,yEnd],...arc.slice().reverse(),[cx-thumbR,yEnd],[x1,yEnd],
+  [x0,yEnd-gi],[x0,yFront+gi],[x1,yFront],
+  [x0,yFront],[x0,yBot],[x1,yBot],
+  [x0,yBot-gi],[x0,yBack+gi],[x1,yBack],
+  [x0,yBack-di],[x0,yLid+di],[x1,yLid]];
+ prims.push(P("cut",out,true,true));
+ // 角落黏耳（後牆／前牆左右共 4 片）GLUE 剖面
+ [[x1,yBack,x0,yBack+gi,yBot-gi,yBot],[x2,yBack,x3,yBack+gi,yBot-gi,yBot],
+  [x1,yFront,x0,yFront+gi,yEnd-gi,yEnd],[x2,yFront,x3,yFront+gi,yEnd-gi,yEnd]].forEach(a=>
+  prims.push(P("gluefill",[[a[0],a[1]],[a[2],a[3]],[a[2],a[4]],[a[0],a[5]]],true)));
+ // 摺線：水平主摺（蓋片/上蓋/後牆/底/前牆）＋垂直側摺（防塵翼/黏耳/側牆）
+ [yLid,yBack,yBot,yFront].forEach(y=>prims.push(P("crease",[[x1,y],[x2,y]])));
+ [[yLid,yBack],[yBack,yBot],[yBot,yFront],[yFront,yEnd]].forEach(a=>{
+  prims.push(P("crease",[[x1,a[0]],[x1,a[1]]]),P("crease",[[x2,a[0]],[x2,a[1]]]))});
+ if(Df>=8)texts.push(T(cx,yFlap+Df/2+2,"蓋片",5));
+ texts.push(T(cx,yLid+W/2,"上蓋",7),T(cx,yBack+H/2+2,"後牆",5),
+  T(cx,yBot+W/2,"底",7),T(cx,yFront+H/2+2,"前牆",5),
+  T(x0+S/2,yBot+W/2,"側牆",4.5),T(x2+S/2,yBot+W/2,"側牆",4.5),
+  T(x0+S/2,yLid+W/2,"防塵翼",4),T(x2+S/2,yLid+W/2,"防塵翼",4),
+  T(x0+S/2,yBack+H/2+2,"黏",4.5),T(x2+S/2,yFront+H/2+2,"黏",4.5));
+ if(thumbR>0.5)texts.push(T(cx,yEnd-thumbR-2,"拇指孔",4));
+ return{name:"郵寄盒 Mailer（一件）",prims,texts,note:`厚信封式郵寄盒：側牆立起、角落黏耳貼側牆內側，上蓋蓋下、蓋片重疊前牆 ${Math.round(mp.overlap*10)/10}mm（overlap，空白=auto）、蓋片角度 ${mp.angle}°、拇指孔寬 ${Math.round(thumbR*20)/10}mm（thumb hole，0=無），封口用膠帶。裝扁平但有厚度的東西（卡片、種子包、照片）。`}}
 function pillow(o){const{L,W,H,glue:g}=o,fp=flapParams(o),arc=Math.max(8,W*.35),prims=[],texts=[];
  const tw=2*L+g,th=H+2*arc,gi=H*fp.glueTaper/2;
  // sampled curved outline: top/bottom arcs bulge out, crease arcs sag in
@@ -314,7 +355,7 @@ function pillow(o){const{L,W,H,glue:g}=o,fp=flapParams(o),arc=Math.max(8,W*.35),
  return{name:"枕頭盒（一件）",prims,texts,note:`先黏側邊成筒，兩端沿弧形摺線向內壓成枕頭口；弧線需壓痕，不要硬摺。GLUE 尾端斜切少 ${Math.round(fp.glueTaper*1000)/10}%（空白=auto 5%）。`}}
 function generate(type,o){
  if(type==="tuck")return[tuckBox(o)];
- if(type==="drawer")return[sleeve(o),tray(Math.max(10,o.L-1),Math.max(10,o.W-2),Math.max(5,o.H-1),"抽屜盒・內抽屜底")];
+ if(type==="mailer")return[mailer(o)];
  if(type==="lidbase"){const c=o.t+1;
    return[tray(o.L,o.W,Math.max(8,o.H*.65),"天地蓋盒・下盒底"),
           tray(o.L+2*c,o.W+2*c,Math.max(8,o.H*.45),"天地蓋盒・上蓋底")]}
@@ -326,7 +367,7 @@ function layout(pieces,bleed){let y=bleed+32;const placed=[];
  // 最小寬 282mm：小盒子時 NOTES 與標題欄也不會擠出圖框
  const w=Math.max(Math.max(...placed.map(p=>p.w))+bleed*2+78,282),h=y-54+58+38;
  return{placed,w:r2(w),h:r2(h)}}
-if(typeof module!=="undefined")module.exports={generate,layout,bbox,convertDims,maxOuter,flapParams};
+if(typeof module!=="undefined")module.exports={generate,layout,bbox,convertDims,maxOuter,flapParams,mailerParams};
 </script>
 <script>
 const $=id=>document.getElementById(id);let type="tuck",cur=null,mode="inner",view="cad",unit="mm",sheetSel={name:"A4直",tag:"a4-portrait",w:210,h:297};const UF=()=>unit==="cm"?10:1;const U2MM=id=>(parseFloat($(id).value)||0)*UF();const fmtU=a=>a.map(v=>{const x=v/UF();return (Math.round(x*1000)/1000).toString()}).join("×");
@@ -341,7 +382,7 @@ const PT_MM=0.0254,DEFAULT_PT=9;function getT(){const pt=parseFloat($("tPt").val
  const bleed=bleedSet>0?r2(Math.min(bleedSet,Math.max(0.5,minPanel/6))):0;
  const numOrNull=id=>{const v=$(id)?$(id).value.trim():"";return v===""?null:parseFloat(v)};
  return{L:dims.crease[0],W:dims.crease[1],H:dims.crease[2],t,glue:U2MM("glue"),bleed,bleedSet,bleedAuto:bleed<bleedSet,minPanel,grain:$("grain").value,mode,dims,
- glueTaper:numOrNull("glueTaper")==null?null:numOrNull("glueTaper")/100,tuckClear:numOrNull("tuckClear"),tuckRadius:numOrNull("tuckRadius"),dustInset:numOrNull("dustInset"),
+ glueTaper:numOrNull("glueTaper")==null?null:numOrNull("glueTaper")/100,tuckClear:numOrNull("tuckClear"),tuckRadius:numOrNull("tuckRadius"),dustInset:numOrNull("dustInset"),mailerOverlap:numOrNull("mailerOverlap"),mailerThumb:numOrNull("mailerThumb"),mailerAngle:numOrNull("mailerAngle"),
  qty:Math.max(1,Math.floor(+$("qty").value||1)),margin:Math.max(0,U2MM("margin")),gap:Math.max(0,U2MM("gap")),
  kerf:Math.max(0,parseFloat($("kerf").value)||0),creaseMode:$("creaseMode").value,allowRotate:$("allowRotate").value==="1",labelLayer:$("labelLayer")?$("labelLayer").value:"text",
  sheetName:sheetSel.name,sheetTag:sheetSel.tag,sheetW:sheetSel.tag==="custom"?Math.max(0,parseFloat($("sheetW").value)||0):sheetSel.w,sheetH:sheetSel.tag==="custom"?Math.max(0,parseFloat($("sheetH").value)||0):sheetSel.h,sheetMargin:Math.max(0,parseFloat($("sheetMargin").value)||0),sheetGap:Math.max(0,parseFloat($("sheetGap").value)||0)}}
@@ -350,7 +391,7 @@ function dimTable(o){const d=o.dims,mx=maxOuter(type,d),names=["L 正面寬／�
  let s=`<b>換算結果（單位 ${unit}${unit==="cm"?"，1 cm = 10 mm":""}；紙厚 ${getPt(d.t)} 條 caliper pt = ${d.t}mm${$("tPt").value===""&&$("tMm").value===""?"，空白預設 UCCU Paper 9 條":getPt(d.t)===25?"，UCCU Paper 厚磅":getPt(d.t)===9?"，UCCU Paper":""}）</b><table><tr><th></th><th>內徑 (${unit})<br>裝東西</th><th>摺線距 (${unit})</th><th>外徑 (${unit})<br>含紙最外</th></tr>`;
  for(let i=0;i<3;i++)s+=`<tr><td>${names[i]}</td><td>${du(d.inner[i])}</td><td>${du(d.crease[i])}</td><td><b>${du(d.outer[i])}</b></td></tr>`;
  s+=`</table><div class="formula">公式：外徑 = 內徑 + 2×紙厚；摺線距 = 內徑 + 紙厚 = 外徑 − 紙厚（兩邊各一片紙）。</div>`;
- if(type==="drawer")s+=`<div>抽屜外套另加滑動間隙，含外套最大外徑約 <b>${fmtU(mx)} ${unit}</b>（${fmt(mx)} mm）。</div>`;
+ if(type==="mailer")s+=`<div>郵寄盒 L=袋口長、W=袋身深、H=厚度；蓋片重疊與拇指孔在下方參數調整。</div>`;
  if(type==="lidbase")s+=`<div>天地蓋上蓋另加套合間隙，含上蓋最大外徑約 <b>${fmtU(mx)} ${unit}</b>（${fmt(mx)} mm）。</div>`;
  if(type==="pillow")s+=`<div>枕頭盒兩端弧形壓合，內／外徑為名義尺寸，實際以試摺為準。</div>`;
  return s}
@@ -447,7 +488,7 @@ function dimGeometry(pc,dx,dy,w,h){const lines=[],texts=[];
  return{lines,texts}}
 
 // 下載 SVG 說明中英文雙語，獨立 TEXT 圖層（Lai 2026-12-18：說明要有圖層、可以中英文）；DXF/PDF 字型限制仍英文
-const EN_LABEL={"黏貼邊":"GLUE","正面":"FRONT","側面":"SIDE","背面":"BACK","上蓋":"TOP LID","下蓋":"BOTTOM","插舌":"TUCK","防塵翼":"DUST FLAP","前牆":"FRONT WALL","後牆":"BACK WALL","側牆":"SIDE WALL","黏":"GLUE","絲向":"GRAIN","插舌盒（一件）":"TUCK BOX","枕頭盒（一件）":"PILLOW BOX","抽屜盒・外套":"DRAWER SLEEVE","抽屜盒・內抽屜底":"DRAWER TRAY","天地蓋盒・下盒底":"LID-BASE BOTTOM","天地蓋盒・上蓋底":"LID-BASE LID"};
+const EN_LABEL={"黏貼邊":"GLUE","正面":"FRONT","側面":"SIDE","背面":"BACK","上蓋":"TOP LID","下蓋":"BOTTOM","插舌":"TUCK","防塵翼":"DUST FLAP","前牆":"FRONT WALL","後牆":"BACK WALL","側牆":"SIDE WALL","黏":"GLUE","絲向":"GRAIN","插舌盒（一件）":"TUCK BOX","枕頭盒（一件）":"PILLOW BOX","蓋片":"COVER FLAP","底":"BOTTOM","拇指孔":"THUMB HOLE","郵寄盒 Mailer（一件）":"MAILER","天地蓋盒・下盒底":"LID-BASE BOTTOM","天地蓋盒・上蓋底":"LID-BASE LID"};
 const enLabel=s=>EN_LABEL[s]||s.replace(/[\u4e00-\u9fff・（）]/g,"").trim()||"LABEL";
 const biLabel=s=>EN_LABEL[s]?s+" "+EN_LABEL[s]:s; // 中英文雙語：正面 FRONT
 const TEXT_FONT="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif";
@@ -647,7 +688,7 @@ function syncLwh(){const pre=mode==="inner"?"內徑":"外徑",v=id=>{const x=par
  $("lwhValH").textContent=`H 高 ${v("H")} ${unit}`}
 function render(){syncTPresets();syncLwh();const o=opts();
  {const fp=flapParams(o),au=b=>b?"auto":"自填";
-  $("flapInfo").innerHTML=`目前實際值：GLUE 斜切 <b>${Math.round(fp.glueTaper*1000)/10}%</b>（${au(fp.glueAuto)}，尾端剩 ${Math.round((1-fp.glueTaper)*1000)/10}%）・TUCK 每邊間隙 <b>${fp.tuckClear}mm</b>（${au(fp.tuckClearAuto)}）・TUCK 圓角 <b>R${Math.round(fp.tuckRadius*10)/10}mm</b>（${au(fp.tuckRadiusAuto)}）・DUST 每邊斜切 <b>${fp.dustInset}mm</b>（${au(fp.dustAuto)}）。空白=auto，填 0=不斜切／尖角；TUCK／DUST 只影響插舌盒，GLUE 影響插舌／抽屜外套／枕頭盒。`}
+  $("flapInfo").innerHTML=`目前實際值：GLUE 斜切 <b>${Math.round(fp.glueTaper*1000)/10}%</b>（${au(fp.glueAuto)}，尾端剩 ${Math.round((1-fp.glueTaper)*1000)/10}%）・TUCK 每邊間隙 <b>${fp.tuckClear}mm</b>（${au(fp.tuckClearAuto)}）・TUCK 圓角 <b>R${Math.round(fp.tuckRadius*10)/10}mm</b>（${au(fp.tuckRadiusAuto)}）・DUST 每邊斜切 <b>${fp.dustInset}mm</b>（${au(fp.dustAuto)}）。空白=auto，填 0=不斜切／尖角；TUCK／DUST 只影響插舌盒，GLUE 影響插舌／郵寄盒黏耳／枕頭盒；MAILER 參數只影響郵寄盒。`}
  $("dimBox").innerHTML=dimTable(o);
  if(!(o.dims.inner[0]>0&&o.dims.inner[1]>0&&o.dims.inner[2]>0)){
   $("info").innerHTML=mode==="outer"?"外徑太小：扣掉兩邊紙厚後內徑變成 0 或負數，加大外徑或改薄紙。":"內徑要大於 0。";
@@ -796,6 +837,6 @@ document.querySelectorAll("#sheetPresets button").forEach(b=>b.onclick=()=>{
 $("dlSheetSvg").onclick=()=>{const o=opts();const{max}=sheetLayout(o);
  if(max===0){alert(`紙張排模：${o.sheetName} ${o.sheetW}×${o.sheetH}mm 放不下 1 套，先換大紙／轉橫式／減邊距再下載。`);return}
  download(`sheet-${o.sheetTag}-${fileTag(o)}-sets${max}-kerf${o.kerf}.svg`,new Blob([buildSheetSVG(o,true)],{type:"image/svg+xml"}))};
-["L","W","H","glue","bleed","grain","sheetW","sheetH","sheetMargin","sheetGap","qty","margin","gap","kerf","creaseMode","allowRotate","labelLayer","glueTaper","tuckClear","tuckRadius","dustInset"].forEach(id=>$(id).addEventListener("input",render));
+["L","W","H","glue","bleed","grain","sheetW","sheetH","sheetMargin","sheetGap","qty","margin","gap","kerf","creaseMode","allowRotate","labelLayer","glueTaper","tuckClear","tuckRadius","dustInset","mailerOverlap","mailerThumb","mailerAngle"].forEach(id=>$(id).addEventListener("input",render));
 render();
 </script></body></html>
