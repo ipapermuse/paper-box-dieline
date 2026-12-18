@@ -66,7 +66,7 @@ small{color:var(--muted);line-height:1.6}footer{max-width:1180px;margin:auto;pad
 <button data-t="lidbase">天地蓋盒</button><button data-t="pillow">枕頭盒</button>
 <button data-t="envelope">信封 Envelope</button>
 </div>
-<p><small>方向：插舌／枕頭盒 L=正面寬、W=深、H=高；郵寄盒 L=袋口長、W=袋身深、H=厚度（牆高）；天地蓋平放時 L=長、W=寬、H=盒高，數字自己對應填。郵寄盒是厚信封式（Templatemaker mailer）：裝卡片、種子包、照片等扁平但有厚度的東西，蓋片蓋下用膠帶封口。信封（Templatemaker envelope）只填 <b>W 信封寬 × H 信封高</b>（L 不使用），overlap 是封口蓋與底蓋重疊量、圓角是蓋片角落半徑；紙張排模／Beambox 會自動斜放省紙（例如 C6 信封斜放進 A4）。</small></p><label>常用尺寸（點了自動切到外徑，mm）</label>
+<p><small>方向：插舌／枕頭盒 L=正面寬、W=深、H=高；郵寄盒 L=袋口長、W=袋身深、H=厚度（牆高）；天地蓋平放時 L=長、W=寬、H=盒高，數字自己對應填。郵寄盒是厚信封式（Templatemaker mailer）：裝卡片、種子包、照片等扁平但有厚度的東西，蓋片蓋下用膠帶封口。信封（Templatemaker envelope）只填 <b>W 信封寬 × H 信封高</b>（L 不使用），overlap 是封口蓋與底蓋重疊量、overlap 預設 12.5mm、圓角預設 R7 只倒四個翼尖；左右三角翼深 W/2、上下五邊形翼深 H/2+overlap；紙張排模／Beambox 會自動斜放省紙。</small></p><label>常用尺寸（點了自動切到外徑，mm）</label>
 <div class="presets">
 <button data-p="155,30,215">A5 筆記本盒 155×30×215 mm</button>
 <button data-p="175,25,55">鋼筆盒 175×25×55 mm</button>
@@ -141,8 +141,8 @@ small{color:var(--muted);line-height:1.6}footer{max-width:1180px;margin:auto;pad
 <div><label>MAILER 蓋片重疊 overlap（mm，蓋片深度，只影響郵寄盒）</label><input id="mailerOverlap" type="number" value="" placeholder="auto（依厚度）" min="0" max="80" step="1"></div>
 <div><label>MAILER 拇指孔寬 thumb hole（mm，0=無，只影響郵寄盒）</label><input id="mailerThumb" type="number" value="" placeholder="auto 20" min="0" max="60" step="1"></div>
 <div><label>MAILER 蓋片角度 flap angle（°，90=直邊，只影響郵寄盒）</label><input id="mailerAngle" type="number" value="" placeholder="auto 80" min="45" max="90" step="1"></div>
-<div><label>ENVELOPE 重疊 overlap（mm，封口蓋與底蓋重疊，只影響信封）</label><input id="envOverlap" type="number" value="" placeholder="auto（依 H）" min="0" max="80" step="1"></div>
-<div><label>ENVELOPE 圓角半徑 corner radius（mm，0=尖角，只影響信封）</label><input id="envRadius" type="number" value="" placeholder="auto 5" min="0" max="20" step="0.5"></div>
+<div><label>ENVELOPE 重疊 overlap（mm，封口蓋與底蓋重疊，只影響信封）</label><input id="envOverlap" type="number" value="" placeholder="auto 12.5" min="0" max="80" step="1"></div>
+<div><label>ENVELOPE 圓角半徑 corner radius（mm，0=尖角，只影響信封）</label><input id="envRadius" type="number" value="" placeholder="auto 7" min="0" max="20" step="0.5"></div>
 <div><label>ENVELOPE 省紙斜放（紙張排模／Beambox）</label><select id="envDiag"><option value="1" selected>自動斜放省紙（找最佳角度）</option><option value="0">不斜放（正放）</option></select></div>
 </div>
 <p><small id="flapInfo"></small></p>
@@ -254,6 +254,20 @@ function filletPts(prev,C,next,r){if(!(r>0))return[C];
  const B=[C[0]+(next[0]-C[0])/d2*d,C[1]+(next[1]-C[1])/d2*d];
  const pts=[];for(let i=0;i<=6;i++){const u=i/6,v=1-u;
   pts.push([v*v*A[0]+2*v*u*C[0]+u*u*B[0],v*v*A[1]+2*v*u*C[1]+u*u*B[1]])}return pts}
+// 真圓弧倒角（信封翼尖，半徑 r）：切點距 = r/tan(θ/2)，弧心在角平分線上，取樣 8 段
+function arcFilletPts(prev,C,next,r){if(!(r>0))return[C];
+ const v1=[prev[0]-C[0],prev[1]-C[1]],v2=[next[0]-C[0],next[1]-C[1]];
+ const d1=Math.hypot(...v1),d2=Math.hypot(...v2),u1=[v1[0]/d1,v1[1]/d1],u2=[v2[0]/d2,v2[1]/d2];
+ const cosT=Math.max(-1,Math.min(1,u1[0]*u2[0]+u1[1]*u2[1])),theta=Math.acos(cosT);
+ if(theta<0.05||theta>Math.PI-0.05)return[C];
+ let trim=r/Math.tan(theta/2);const maxTrim=Math.min(d1,d2)*0.45;
+ const rr=trim>maxTrim?maxTrim*Math.tan(theta/2):r;trim=Math.min(trim,maxTrim);
+ const A=[C[0]+u1[0]*trim,C[1]+u1[1]*trim],B=[C[0]+u2[0]*trim,C[1]+u2[1]*trim];
+ const bis=[u1[0]+u2[0],u1[1]+u2[1]],bl=Math.hypot(...bis);
+ const cen=[C[0]+bis[0]/bl*(rr/Math.sin(theta/2)),C[1]+bis[1]/bl*(rr/Math.sin(theta/2))];
+ const a0=Math.atan2(A[1]-cen[1],A[0]-cen[0]);let a1=Math.atan2(B[1]-cen[1],B[0]-cen[0]);
+ while(a1-a0>Math.PI)a1-=2*Math.PI;while(a1-a0<-Math.PI)a1+=2*Math.PI;
+ const pts=[];for(let i=0;i<=8;i++){const a=a0+(a1-a0)*i/8;pts.push([cen[0]+rr*Math.cos(a),cen[1]+rr*Math.sin(a)])}return pts}
 function tuckBox(o){const{L,W,H,glue:g}=o,fp=flapParams(o),tuck=fp.tuckDepth,dd=Math.min(L/2-1,Math.max(12,W*.85));
  const tz=W+tuck,y0=tz,y1=tz+H,xs=[0,g,g+L,g+L+W,g+2*L+W,g+2*L+2*W],gi=H*fp.glueTaper/2,tc=fp.tuckClear,di=fp.dustInset,tr=fp.tuckRadius;
  const prims=[],texts=[];
@@ -359,44 +373,39 @@ function pillow(o){const{L,W,H,glue:g}=o,fp=flapParams(o),arc=Math.max(8,W*.35),
  texts.push(T(L/2,arc+H/2,"正面",7),T(L+L/2,arc+H/2,"背面",7),T(2*L+g/2,arc+H/2,"黏",5));
  return{name:"枕頭盒（一件）",prims,texts,note:`先黏側邊成筒，兩端沿弧形摺線向內壓成枕頭口；弧線需壓痕，不要硬摺。GLUE 尾端斜切少 ${Math.round(fp.glueTaper*1000)/10}%（空白=auto 5%）。`}}
 
-// 信封 Envelope（Templatemaker envelope，Lai 2026-12-18 指示新增）：
-// 只用 W=信封寬、H=信封高（L 不使用）；overlap=封口蓋與底蓋摺下後重疊量，
-// 封口蓋深=底蓋深=(H+overlap)/2；corner radius=蓋片外角圓角半徑。
-// 省紙斜放：CAD 展開圖正放看圖，紙張排模／Beambox 生產排版自動斜放找最佳角度
-// （Templatemaker 說明：模板斜放省紙，A6 信封可從 A4 一張做出）。
-function envelopeParams(o){const H=o.H;
- const overlap=clamp(o.envOverlap==null?clamp(H*0.18,10,30):o.envOverlap,0,Math.max(0,H*0.7));
- const radius=clamp(o.envRadius==null?5:o.envRadius,0,20);
+// 信封 Envelope（經典菱形信封，Lai 2026-12-18 給 Templatemaker envelope 210×148 SVG 對照修正）：
+// 只用 W=信封寬、H=信封高（L 不使用，W/H 為摺線距）；中央面板 W×H，
+// 左右三角翼深 W/2（翼尖摺入正好到中央），上下五邊形翼深 H/2+overlap
+// （肩部直邊長 overlap，翼尖摺下越過中央 overlap，上下翼互相重疊）。
+// overlap 預設 12.5mm、圓角預設 R7，只倒四個翼尖（肩部與中央角保持尖角）。
+// 正放展開外框 2W × 2(H+overlap)；斜放 -atan(H/W) 時外框縮小省紙，
+// 紙張排模／Beambox 自動試角度（CAD 圖正放看圖）。
+function envelopeParams(o){
+ const overlap=clamp(o.envOverlap==null?12.5:o.envOverlap,0,80);
+ const radius=clamp(o.envRadius==null?7:o.envRadius,0,20);
  return{overlap,radius,overlapAuto:o.envOverlap==null,radiusAuto:o.envRadius==null}}
-function envelope(o){const W=o.W,H=o.H,ep=envelopeParams(o),r=ep.radius;
- const sd=clamp(W*0.18,10,Math.max(10,W/2-5));       // 側翼深
- const fd=(H+ep.overlap)/2;                           // 封口蓋／底蓋深
- const si=Math.min(H*0.36,sd*1.4);                    // 側翼外邊上下強斜切（菱形展開，斜放省紙）
- const bi=Math.min(W*0.3,fd*0.85);                    // 底蓋外邊左右強斜切
- const th=Math.max(10,W*0.1);                         // 封口蓋尖端半寬
- const x0=0,x1=sd,x2=sd+W,x3=W+2*sd,cx=(x1+x2)/2;
- const yTop=0,y0=fd,y1=fd+H,yBot=fd+H+fd;
+function envelope(o){const W=o.W,H=o.H,ep=envelopeParams(o),r=ep.radius,ov=ep.overlap;
+ const x1=W/2,x2=3*W/2,cx=W,midY=H+ov;              // 中央面板 x1..x2，中心 cx,midY
+ const y0=H/2+ov,y1=y0+H;                            // 中央面板上下摺線
+ const topTip=[cx,0],botTip=[cx,2*H+2*ov];
+ const leftTip=[0,midY],rightTip=[2*W,midY];
  const prims=[],texts=[];
- // 外輪廓：封口蓋（梯形尖端圓角）→右側翼→底蓋（梯形圓角）→左側翼，順時針
+ // 外輪廓順時針：上翼尖→右肩→中央右上→右翼尖→中央右下→右下肩→下翼尖→左下肩→中央左下→左翼尖→中央左上→左上肩
  const out=[
-  ...filletPts([x1,y0],[cx-th,yTop],[cx+th,yTop],r),
-  ...filletPts([cx-th,yTop],[cx+th,yTop],[x2,y0],r),
-  [x3,y0+si],
-  ...filletPts([x3,y0+si],[x3,y1-si],[x2,y1],r),
-  [x2-bi,yBot],
-  ...filletPts([x2,y1],[x2-bi,yBot],[x1+bi,yBot],r),
-  ...filletPts([x2-bi,yBot],[x1+bi,yBot],[x1,y1],r),
-  [x0,y1-si],
-  ...filletPts([x0,y1-si],[x0,y0+si],[x1,y0],r)];
+  ...arcFilletPts([x1,H/2],topTip,[x2,H/2],r),
+  [x2,H/2],[x2,y0],
+  ...arcFilletPts([x2,y0],rightTip,[x2,y1],r),
+  [x2,y1],[x2,y1+ov],
+  ...arcFilletPts([x2,y1+ov],botTip,[x1,y1+ov],r),
+  [x1,y1+ov],[x1,y1],
+  ...arcFilletPts([x1,y1],leftTip,[x1,y0],r),
+  [x1,y0],[x1,H/2]];
  prims.push(P("cut",out,true,true));
- // 側翼是黏貼區（底蓋蓋上來黏住）：GLUE 剖面
- prims.push(P("gluefill",[[x1,y0],[x0,y0+si],[x0,y1-si],[x1,y1]],true));
- prims.push(P("gluefill",[[x2,y0],[x3,y0+si],[x3,y1-si],[x2,y1]],true));
- // 摺線：信封本體四邊
+ // 摺線：中央面板四邊（左右翼先摺入，底蓋摺上黏住左右翼，封口蓋最後封口）
  prims.push(P("crease",[[x1,y0],[x2,y0],[x2,y1],[x1,y1]],true));
- texts.push(T(cx,(y0+y1)/2,"正面",7),T(cx,yTop+fd/2,"封口蓋",5),
-  T(cx,y1+fd/2,"底蓋",5),T(x0+sd/2,(y0+y1)/2,"側翼",4.5),T(x2+sd/2,(y0+y1)/2,"側翼",4.5));
- return{name:"信封 Envelope（一件）",prims,texts,note:`信封 W${Math.round(W*10)/10}×H${Math.round(H*10)/10}mm（L 不使用）：先摺左右側翼，再摺底蓋上來黏住側翼，裝入後封口蓋摺下封口。overlap 重疊 ${Math.round(ep.overlap*10)/10}mm（封口蓋與底蓋各深 ${Math.round(fd*10)/10}mm，空白=auto）、圓角 R${Math.round(r*10)/10}mm（空白=auto 5，0=尖角）。紙張排模／Beambox 自動斜放省紙找最佳角度（CAD 圖正放）。`}}
+ texts.push(T(cx,midY,"正面",7),T(cx,ov+H/4,"封口蓋",5),
+  T(cx,2*H+ov-H/4,"底蓋",5),T(W/4,midY,"側翼",4.5),T(7*W/4,midY,"側翼",4.5));
+ return{name:"信封 Envelope（一件）",prims,texts,note:`經典菱形信封 W${Math.round(W*10)/10}×H${Math.round(H*10)/10}mm（L 不使用）：左右三角翼深 W/2=${Math.round(W*5)/10}mm 先摺入，底蓋（深 H/2+overlap=${Math.round((H/2+ov)*10)/10}mm）摺上黏住左右翼，裝入後封口蓋摺下封口，上下翼重疊 overlap=${Math.round(ov*10)/10}mm（空白=auto 12.5）、翼尖圓角 R${Math.round(r*10)/10}mm（空白=auto 7，0=尖角）。正放展開 ${Math.round(2*W*10)/10}×${Math.round((2*H+2*ov)*10)/10}mm，紙張排模／Beambox 自動斜放省紙（CAD 圖正放）。`}}
 function generate(type,o){
  if(type==="tuck")return[tuckBox(o)];
  if(type==="mailer")return[mailer(o)];
