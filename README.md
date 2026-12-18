@@ -53,7 +53,7 @@ Made by iPaper (Taichung, Taiwan), open-sourced under the MIT License.
 
 Box types: tuck-end, mailer (thick envelope), lid-and-base, pillow box, envelope (classic diamond: W×H centre, side triangles W/2 deep, top/bottom pentagon flaps H/2+overlap, overlap 12.5mm and tip radius R7 by default, diagonal sheet placement to save paper).
 
-- Inner or outer dimensions (L/W/H, mm/cm), caliper in points (pt/mil) or mm
+- Inner or outer dimensions (L/W/H, mm/cm), caliper in points (pt/mil) or mm; in envelope mode the L field is disabled (greyed out, W×H only)
 - Glue flap tail tapered 5%, adjustable flap chamfer / tuck clearance / tuck corner radius
 - True-offset bleed with union cleanup, auto-reduced bleed for small panels
 - Sheet layout for A4 / A3 / SRA3 (portrait/landscape) with sets-per-sheet and utilization
