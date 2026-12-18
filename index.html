@@ -135,9 +135,9 @@ small{color:var(--muted);line-height:1.6}footer{max-width:1180px;margin:auto;pad
 <label>斜切與圓角（空白 = auto 自動，填了照填的；小尺寸固定 mm，不跟 cm 切換）</label>
 <div class="row2">
 <div><label>GLUE 黏貼邊尾端斜切（%，尾端總共少幾 %）</label><input id="glueTaper" type="number" value="" placeholder="auto 5" min="0" max="40" step="0.5"></div>
-<div><label>TUCK 插舌每邊間隙（mm，舌比面板每邊窄）</label><input id="tuckClear" type="number" value="" placeholder="auto 4" min="0" max="20" step="0.5"></div>
+<div><label>TUCK 插舌每邊間隙（mm，舌比面板每邊窄；auto=紙厚）</label><input id="tuckClear" type="number" value="" placeholder="auto（紙厚）" min="0" max="20" step="0.5"></div>
 <div><label>TUCK 插舌尾端圓角半徑（mm，0=尖角）</label><input id="tuckRadius" type="number" value="" placeholder="auto（依舌深）" min="0" max="15" step="0.5"></div>
-<div><label>DUST 防塵翼每邊斜切（mm，外邊每邊內縮）</label><input id="dustInset" type="number" value="" placeholder="auto 3" min="0" max="20" step="0.5"></div>
+<div><label>DUST 防塵翼轉角斜切（mm，梯形讓位基準）</label><input id="dustInset" type="number" value="" placeholder="auto 3" min="0" max="20" step="0.5"></div>
 <div><label>MAILER 蓋片重疊 overlap（mm，蓋片深度，只影響郵寄盒）</label><input id="mailerOverlap" type="number" value="" placeholder="auto（依厚度）" min="0" max="80" step="1"></div>
 <div><label>MAILER 拇指孔寬 thumb hole（mm，0=無，只影響郵寄盒）</label><input id="mailerThumb" type="number" value="" placeholder="auto 20" min="0" max="60" step="1"></div>
 <div><label>MAILER 蓋片角度 flap angle（°，90=直邊，只影響郵寄盒）</label><input id="mailerAngle" type="number" value="" placeholder="auto 80" min="45" max="90" step="1"></div>
@@ -234,17 +234,24 @@ function maxOuter(type,dims){const o=dims.outer.slice(),t=dims.t;
 const GLUE_TAPER=0.05; // auto 預設：尾端總共少 5%（Lai 可在頁面改 %，空白=auto）
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // 斜切圓角參數（2026-12-18 Lai 選先加）：空白=auto，填了照填的，0=不斜切/尖角。
-// glueTaper=GLUE 尾端總共少幾 %（auto 5）；tuckClear=TUCK 舌每邊比面板窄 mm（auto 4，沿用原幾何）；
-// tuckRadius=TUCK 尾端圓角半徑 mm（auto 依舌深/舌寬算，1.5–5mm）；dustInset=DUST 外邊每邊內縮 mm（auto 3，沿用原幾何）。
-function flapParams(o){const L=o.L,W=o.W;
+// glueTaper=GLUE 尾端總共少幾 %（auto 5）；tuckClear=TUCK 舌每邊比面板窄 mm（auto=紙厚 t，Templatemaker cardbox）；
+// tuckRadius=TUCK 尾端圓角半徑 mm（auto 依舌深/舌寬算，1.5–5mm）；dustInset=DUST 轉角斜切基準 mm（auto 3，Templatemaker 斜切邊 3mm）。
+// 轉角梯形算紙厚（Lai 2026-12-18 對照 Templatemaker cardbox 42×42×21、T=0.5）：
+// TUCK 舌每邊間隙 auto=紙厚 t（舌寬=面板-2t）；肩部水平切口長約 L*12%（42 時 5mm），
+// 45° 梯形缺口深 2t（T=0.5 時 1mm），摺線兩端各縮肩部+2t、向蓋內移 2t（摺線長 42-12=30mm）。
+// DUST 一邊根部內縮 t、直邊讓位後 45° 梯形階梯（內縮 t→t+1→t+2），另一邊 45° 斜切 dustInset；
+// 外邊內縮梯形邊 dustInset+3.52、斜切邊 dustInset+1.58（42 案例 6.52／4.58mm）。
+function flapParams(o){const L=o.L,W=o.W,t=o.t||0;
  const tuckDepth=Math.min(18,Math.max(10,W*.55));
  const glueTaper=o.glueTaper==null?GLUE_TAPER:clamp(o.glueTaper,0,0.4);
- const tuckClear=clamp(o.tuckClear==null?4:o.tuckClear,0,Math.max(0,L/2-2));
+ const tuckClear=clamp(o.tuckClear==null?t:o.tuckClear,0,Math.max(0,L/2-2));
  const dustInset=clamp(o.dustInset==null?3:o.dustInset,0,Math.max(0,W/2-1));
  const tuckWidth=Math.max(4,L-2*tuckClear);
  const autoR=clamp(Math.min(tuckDepth,tuckWidth)*0.2,1.5,5);
  const tuckRadius=clamp(o.tuckRadius==null?autoR:o.tuckRadius,0,Math.min(tuckDepth,tuckWidth/2));
- return{glueTaper,tuckClear,tuckRadius,dustInset,tuckDepth,tuckWidth,
+ const notchDepth=clamp(2*t,0.3,2.5);
+ const shoulder=clamp(Math.max(L*0.12,tuckClear+2),0,Math.max(0,L/2-notchDepth-2));
+ return{glueTaper,tuckClear,tuckRadius,dustInset,tuckDepth,tuckWidth,notchDepth,shoulder,t,
   glueAuto:o.glueTaper==null,tuckClearAuto:o.tuckClear==null,tuckRadiusAuto:o.tuckRadius==null,dustAuto:o.dustInset==null}}
 // 圓角：把尖角 C 換成二次貝茲取樣點（控制點=C），trim 距離約半徑*1.4，不超過相鄰邊 40%
 function filletPts(prev,C,next,r){if(!(r>0))return[C];
@@ -270,32 +277,62 @@ function arcFilletPts(prev,C,next,r){if(!(r>0))return[C];
  const pts=[];for(let i=0;i<=8;i++){const a=a0+(a1-a0)*i/8;pts.push([cen[0]+rr*Math.cos(a),cen[1]+rr*Math.sin(a)])}return pts}
 function tuckBox(o){const{L,W,H,glue:g}=o,fp=flapParams(o),tuck=fp.tuckDepth,dd=Math.min(L/2-1,Math.max(12,W*.85));
  const tz=W+tuck,y0=tz,y1=tz+H,xs=[0,g,g+L,g+L+W,g+2*L+W,g+2*L+2*W],gi=H*fp.glueTaper/2,tc=fp.tuckClear,di=fp.dustInset,tr=fp.tuckRadius;
- const prims=[],texts=[];
- // outline clockwise from glue tail top (tapered: tail = H*(1-glueTaper)); TUCK 尾端兩角圓角，DUST 外邊內縮 di
- const out=[[0,y0+gi],[g,y0],[xs[2],y0],[xs[2]+di,y0-dd],[xs[3]-di,y0-dd],[xs[3],y0],
-  [xs[3],y0-W],
-  ...filletPts([xs[3],y0-W],[xs[3]+tc,y0-W-tuck],[xs[4]-tc,y0-W-tuck],tr),
-  ...filletPts([xs[3]+tc,y0-W-tuck],[xs[4]-tc,y0-W-tuck],[xs[4],y0-W],tr),
-  [xs[4],y0],
-  [xs[4]+di,y0-dd],[xs[5]-di,y0-dd],[xs[5],y0],[xs[5],y1],
-  [xs[4],y1],[xs[4]-di,y1+dd],[xs[3]+di,y1+dd],[xs[3],y1],
-  [xs[2],y1],[xs[2],y1+W],
-  ...filletPts([xs[2],y1+W],[xs[2]-tc,y1+W+tuck],[xs[1]+tc,y1+W+tuck],tr),
-  ...filletPts([xs[2]-tc,y1+W+tuck],[xs[1]+tc,y1+W+tuck],[xs[1],y1+W],tr),
-  [xs[1],y1],[0,y1-gi]];
+ const nd=fp.notchDepth,sh=fp.shoulder,t=fp.t,prims=[],texts=[];
+ // DUST 防塵翼梯形轉角（算紙厚）：stepSide 邊根部內縮 t、直邊讓位、45° 階梯 t→t+1→t+2 再斜到外邊；
+ // 另一邊 45° 斜切 di 再斜到外邊。回傳由左根部經外邊到右根部的點（dir=-1 向北、+1 向南）。
+ function dustPts(x0,x1,yRoot,dir,stepSide){
+  const pw=x1-x0,rv=clamp(dd*0.19,1.5,4),st=clamp(dd*0.05,0.4,1);
+  const stepOuter=clamp(di+3.52,0,Math.max(0,pw/2-1)),diagOuter=clamp(di+1.58,0,Math.max(0,pw/2-1));
+  const leftStep=stepSide==="left";
+  const lo=leftStep?stepOuter:diagOuter,ro=leftStep?diagOuter:stepOuter;
+  const pts=[];
+  // 左邊：根部 -> 外邊左角
+  if(leftStep)pts.push([x0,yRoot],[x0+t,yRoot],[x0+t,yRoot+dir*rv],
+    [x0+t+st,yRoot+dir*(rv+st)],[x0+t+2*st,yRoot+dir*(rv+2*st)],[x0+lo,yRoot+dir*dd]);
+  else pts.push([x0,yRoot],[x0+di,yRoot+dir*di],[x0+lo,yRoot+dir*dd]);
+  // 外邊 -> 右邊根部
+  if(!leftStep)pts.push([x1-ro,yRoot+dir*dd],[x1-t-2*st,yRoot+dir*(rv+2*st)],
+    [x1-t-st,yRoot+dir*(rv+st)],[x1-t,yRoot+dir*rv],[x1-t,yRoot],[x1,yRoot]);
+  else pts.push([x1-ro,yRoot+dir*dd],[x1-di,yRoot+dir*di],[x1,yRoot]);
+  return pts}
+ // outline clockwise from glue tail top (tapered: tail = H*(1-glueTaper))
+ // TUCK 舌側邊直邊、肩部水平（舌每邊窄 tc=auto 紙厚），尾端兩角圓角；DUST 梯形轉角見 dustPts
+ // 北防塵翼：上蓋在 xs3-xs4，左翼梯形邊在左（遠離上蓋）、右翼梯形邊在右；南防塵翼梯形邊在右
+ const out=[[0,y0+gi],[g,y0],
+  ...dustPts(xs[2],xs[3],y0,-1,"left"),
+  [xs[3],y0-W],[xs[3]+tc,y0-W],
+  ...filletPts([xs[3]+tc,y0-W],[xs[3]+tc,y0-W-tuck],[xs[4]-tc,y0-W-tuck],tr),
+  ...filletPts([xs[3]+tc,y0-W-tuck],[xs[4]-tc,y0-W-tuck],[xs[4]-tc,y0-W],tr),
+  [xs[4]-tc,y0-W],[xs[4],y0-W],[xs[4],y0],
+  ...dustPts(xs[4],xs[5],y0,-1,"right").slice(1),
+  [xs[5],y1],
+  ...dustPts(xs[3],xs[4],y1,1,"right").reverse(),
+  [xs[2],y1],[xs[2],y1+W],[xs[2]-tc,y1+W],
+  ...filletPts([xs[2]-tc,y1+W],[xs[2]-tc,y1+W+tuck],[xs[1]+tc,y1+W+tuck],tr),
+  ...filletPts([xs[2]-tc,y1+W+tuck],[xs[1]+tc,y1+W+tuck],[xs[1]+tc,y1+W],tr),
+  [xs[1]+tc,y1+W],[xs[1],y1+W],[xs[1],y1],[0,y1-gi]];
  prims.push(P("cut",out,true,true));
+ // TUCK 肩部梯形缺口切線（內部切線，非外輪廓）：肩部水平切口 + 45° 斜邊，深 nd=2t，算紙厚讓位/鎖舌
+ if(sh>tc&&nd>0){
+  prims.push(P("cut",[[xs[3]+tc,y0-W],[xs[3]+sh,y0-W],[xs[3]+sh+nd,y0-W+nd]]));
+  prims.push(P("cut",[[xs[4]-tc,y0-W],[xs[4]-sh,y0-W],[xs[4]-sh-nd,y0-W+nd]]));
+  prims.push(P("cut",[[xs[2]-tc,y1+W],[xs[2]-sh,y1+W],[xs[2]-sh-nd,y1+W-nd]]));
+  prims.push(P("cut",[[xs[1]+tc,y1+W],[xs[1]+sh,y1+W],[xs[1]+sh+nd,y1+W-nd]]))}
  prims.push(P("gluefill",[[0,y0+gi],[g,y0],[g,y1],[0,y1-gi]],true));
  for(let i=1;i<5;i++)prims.push(P("crease",[[xs[i],y0],[xs[i],y1]]));
  prims.push(P("crease",[[xs[2],y0],[xs[3],y0]]),P("crease",[[xs[3],y0],[xs[4],y0]]),
-  P("crease",[[xs[4],y0],[xs[5],y0]]),P("crease",[[xs[3],y0-W],[xs[4],y0-W]]),
+  P("crease",[[xs[4],y0],[xs[5],y0]]),
+  // 插舌摺線：兩端各縮 sh+nd、向蓋內移 nd=2t（Templatemaker 42 案例摺線長 30、內移 1mm）
+  P("crease",[[xs[3]+sh+nd,y0-W+nd],[xs[4]-sh-nd,y0-W+nd]]),
   P("crease",[[xs[3],y1],[xs[4],y1]]),P("crease",[[xs[4],y1],[xs[5],y1]]),
-  P("crease",[[xs[1],y1],[xs[2],y1]]),P("crease",[[xs[1],y1+W],[xs[2],y1+W]]));
+  P("crease",[[xs[1],y1],[xs[2],y1]]),
+  P("crease",[[xs[1]+sh+nd,y1+W-nd],[xs[2]-sh-nd,y1+W-nd]]));
  const names=["黏貼邊","正面","側面","背面","側面"];
  for(let i=0;i<5;i++)texts.push(T((xs[i]+xs[i+1])/2,y0+H/2,names[i],Math.min(7,H*.32)));
  texts.push(T((xs[3]+xs[4])/2,y0-W/2,"上蓋",6),T((xs[3]+xs[4])/2,y0-W-tuck/2+2,"插舌",5),
   T((xs[1]+xs[2])/2,y1+W/2,"下蓋",6),T((xs[1]+xs[2])/2,y1+W+tuck/2+2,"插舌",5),
   T((xs[2]+xs[3])/2,y0-dd/2+2,"防塵翼",4.5),T((xs[4]+xs[5])/2,y0-dd/2+2,"防塵翼",4.5));
- return{name:"插舌盒（一件）",prims,texts,note:`上蓋在背面、下蓋在正面（反向插舌）；先摺防塵翼，再蓋上蓋插舌。GLUE 尾端斜切少 ${Math.round(fp.glueTaper*1000)/10}%、TUCK 每邊間隙 ${fp.tuckClear}mm／圓角 R${Math.round(fp.tuckRadius*10)/10}mm、DUST 每邊斜切 ${fp.dustInset}mm（空白=auto）。`}}
+ return{name:"插舌盒（一件）",prims,texts,note:`上蓋在背面、下蓋在正面（反向插舌）；先摺防塵翼，再蓋上蓋插舌。轉角梯形算紙厚：TUCK 舌每邊間隙 ${Math.round(tc*100)/100}mm（auto=紙厚）、肩部切口 ${Math.round(sh*10)/10}mm、45° 缺口深 ${Math.round(nd*100)/100}mm（2×紙厚）、摺線兩端縮短並內移；DUST 根部內縮紙厚、梯形階梯讓位、另一邊斜切 ${di}mm（空白=auto）。GLUE 尾端斜切少 ${Math.round(fp.glueTaper*1000)/10}%、TUCK 圓角 R${Math.round(tr*10)/10}mm。`}}
 function tray(L,W,H,label){const tab=Math.min(H*.85,18),prims=[],texts=[];
  const x0=H,x1=H+L,y0=H,y1=H+W,tw=L+2*H,th=W+2*H;
  const out=[[x0-tab,0],[x1+tab,0],[x1+tab,H],[tw,H],[tw,y1],[x1+tab,y1],[x1+tab,th],[x0-tab,th],[x0-tab,y1],[0,y1],[0,H],[x0-tab,H]];
@@ -679,6 +716,8 @@ function prodPaths(o,r){const out={CUT:[],SCORE:[],PERF:[],GUIDE:[]};
    if(p.kind==="cut"&&p.outline){
     const pts=o.kerf>0?offsetPoly(p.pts,o.kerf/2):p.pts;
     out.CUT.push({pts:xformPts(pts,it),closed:true})}
+   else if(p.kind==="cut"){ // 內部切線（如插舌肩部梯形缺口）生產檔也要切，不做 kerf 偏移
+    out.CUT.push({pts:xformPts(p.pts,it),closed:p.closed})}
    else if(p.kind==="crease"){
     const layer=o.creaseMode==="score"?"SCORE":o.creaseMode==="perf"?"PERF":"GUIDE";
     out[layer].push({pts:xformPts(p.pts,it),closed:p.closed})}}}
@@ -767,7 +806,7 @@ function syncLabels(){const pre=mode==="inner"?"內徑":"外徑",env=type==="env
  else{$("labL").textContent=`${pre} L（正面寬，${unit}）`;$("labW").textContent=`${pre} W（深，${unit}）`;$("labH").textContent=`${pre} H（高，${unit}）`}}
 function render(){syncTPresets();syncLwh();syncLabels();const o=opts();
  {const fp=flapParams(o),au=b=>b?"auto":"自填";
-  $("flapInfo").innerHTML=`目前實際值：GLUE 斜切 <b>${Math.round(fp.glueTaper*1000)/10}%</b>（${au(fp.glueAuto)}，尾端剩 ${Math.round((1-fp.glueTaper)*1000)/10}%）・TUCK 每邊間隙 <b>${fp.tuckClear}mm</b>（${au(fp.tuckClearAuto)}）・TUCK 圓角 <b>R${Math.round(fp.tuckRadius*10)/10}mm</b>（${au(fp.tuckRadiusAuto)}）・DUST 每邊斜切 <b>${fp.dustInset}mm</b>（${au(fp.dustAuto)}）。空白=auto，填 0=不斜切／尖角；TUCK／DUST 只影響插舌盒，GLUE 影響插舌／郵寄盒黏耳／枕頭盒；MAILER 參數只影響郵寄盒；ENVELOPE overlap <b>${Math.round(envelopeParams(o).overlap*10)/10}mm</b>（${au(envelopeParams(o).overlapAuto)}）・圓角 <b>R${Math.round(envelopeParams(o).radius*10)/10}mm</b>（${au(envelopeParams(o).radiusAuto)}）・省紙斜放 <b>${o.envDiag?"自動":"關"}</b>，只影響信封。`}
+  $("flapInfo").innerHTML=`目前實際值：GLUE 斜切 <b>${Math.round(fp.glueTaper*1000)/10}%</b>（${au(fp.glueAuto)}，尾端剩 ${Math.round((1-fp.glueTaper)*1000)/10}%）・TUCK 每邊間隙 <b>${Math.round(fp.tuckClear*100)/100}mm</b>（${au(fp.tuckClearAuto)}，auto=紙厚）・肩部梯形缺口深 <b>${Math.round(fp.notchDepth*100)/100}mm</b>（2×紙厚）・TUCK 圓角 <b>R${Math.round(fp.tuckRadius*10)/10}mm</b>（${au(fp.tuckRadiusAuto)}）・DUST 轉角斜切 <b>${fp.dustInset}mm</b>（${au(fp.dustAuto)}，梯形讓位）。空白=auto，填 0=不斜切／尖角；TUCK／DUST 只影響插舌盒，GLUE 影響插舌／郵寄盒黏耳／枕頭盒；MAILER 參數只影響郵寄盒；ENVELOPE overlap <b>${Math.round(envelopeParams(o).overlap*10)/10}mm</b>（${au(envelopeParams(o).overlapAuto)}）・圓角 <b>R${Math.round(envelopeParams(o).radius*10)/10}mm</b>（${au(envelopeParams(o).radiusAuto)}）・省紙斜放 <b>${o.envDiag?"自動":"關"}</b>，只影響信封。`}
  $("dimBox").innerHTML=dimTable(o);
  if(!(o.dims.inner[0]>0&&o.dims.inner[1]>0&&o.dims.inner[2]>0)){
   $("info").innerHTML=mode==="outer"?"外徑太小：扣掉兩邊紙厚後內徑變成 0 或負數，加大外徑或改薄紙。":"內徑要大於 0。";
