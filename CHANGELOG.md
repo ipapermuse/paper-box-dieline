@@ -378,3 +378,9 @@
 - 根源：高度只能抓右下角 30px 小角，且 preview-wrap 不是 flex 子項，SVG 以原始高度溢出 B04 面板，拉高低圖面不跟著縮放。
 - 修法：B04/B01 整條下邊新增 24px 高 ns-resize 把手（中央雙線握把、鍵盤上下鍵可調），右下角保留同時調欄寬與高度；高度同步 B04/B01 並存 localStorage。preview-wrap 改 flex 佔滿剩餘高度，SVG height 100% 等比縮放不溢出。
 - Chromium 3840×2160 實測 b04-height-test.mjs：下邊把手寬 2482px；上拉面板 1382→1062px、SVG 1141→821px；下拉面板→1302px、SVG→1061px；右下角上拉面板→1142px；重載後高度 1142px 保存。截圖 b04-height-test.png。備份 *.bak-20261219-b04-height。
+
+## 2026-12-19 中英文切換 ZH/EN（Lai：紙盒軟體增加中英文切換）
+
+- 頁首右上新增「中文／EN」切換，主要界面文字中英互換：標題、工作流程、A01–A11／B01–B04 面板、盒型、尺寸欄位、進階參數、紙厚六選項、下載與 Beambox 按鈕、placeholder／title／aria-label，以及動態資訊列（內徑／外徑／摺線距／紙厚／出血、防呆、目前實際值）重新渲染後仍維持所選語言。
+- 選擇存 localStorage `paper-box-lang`，重載保留；切回中文逐字還原原文。刀模圖 SVG 標籤維持既有中英文雙語，不受界面語言影響，下載檔不變。
+- Chromium 實測 i18n-test.mjs 全 PASS：中文初始→點 EN 主要界面英文且 saved=en→改 L 動態資訊仍英文→重載仍英文→切回中文還原且 saved=zh，無頁面例外。截圖 i18n-en-test.png。備份 *.bak-20261219-i18n。

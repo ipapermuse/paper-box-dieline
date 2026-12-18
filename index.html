@@ -347,8 +347,14 @@ main.board.flow-mode{grid-auto-flow:dense}
 #panel-b04.free-pos,#panel-b01.free-pos{position:relative;top:auto}
 /* L形版面（Lai 2026-12-19：拆成2欄不對，預計L形，B04幾乎無法動）：B04左上大圖不sticky不滿屏高，控制右欄+下欄；每格含B04可拖可resize */
 @media(max-width:640px){main.board>.panel{grid-row:auto!important}}
+/* ZH/EN language switch (Lai 2026-12-19) */
+header{position:relative}
+.lang-switch{position:absolute;top:18px;right:20px;display:flex;gap:0;border:1px solid #554c3a;background:#242019}
+.lang-switch button{padding:8px 14px;border:0;background:transparent;color:#d8cfbc;cursor:pointer;font-size:15px;font-weight:700}
+.lang-switch button.on{background:#f7f3ea;color:#171512}
+@media(max-width:640px){.lang-switch{top:12px;right:12px}.lang-switch button{padding:6px 10px;font-size:14px}header h1{padding-right:110px}}
 </style></head><body>
-<header><h1>薄紙盒刀模產生器</h1>
+<header><div class="lang-switch" id="langSwitch" role="group" aria-label="Language / 語言"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">EN</button></div><h1>薄紙盒刀模產生器</h1>
 <details class="note-fold"><summary>說明：工具用途與尺寸定義（點開）</summary><p>給薄紙、卡紙、包裝紙用，不是雷射板材。板材靠指接榫與切縫補償；薄紙靠摺線、黏貼邊、插舌與防塵翼。這裡直接產生刀模展開圖：切割線、摺線、出血、黏貼邊、絲向，刀模圖照 CAD 工業標準畫：黑白線條、圖層分 CUT（切割）／CREASE（摺線）／BLEED（出血）／GLUE（黏貼邊）／DIM（尺寸標註），附整體與分段尺寸標註、圖框與標題欄，輸出 SVG / DXF / PDF（mm，100% 尺寸）。所有尺寸欄位都標單位，可切換 <b>mm（公釐）／cm（公分）</b> 填寫（1 cm = 10 mm），下載的 SVG／DXF／PDF 永遠是實際 mm。尺寸先選單位，再選<b>內徑</b>或<b>外徑</b>；預計都用<b>內徑＝商品尺寸／要裝商品的尺寸</b>填，外徑是含紙厚、盒子最外面的尺寸，系統自動換算紙厚。<br><b>本工具專給 iPaper 與 Beambox 用；Templatemaker 只參考成熟幾何，不是照抄其尺寸定義。</b><b>iPaper 生產機：FLUX Beambox（CO2 40W，工作區 400×375mm，Beam Studio／LightBurn，SVG／DXF／PDF）。</b>下方有 Beambox 生產模式：工作區檢查、排版、切縫補償、摺線刻痕分層。</p></details></header>
 <div class="board-toolbar"><span class="bt-title">工作流程</span><small class="workflow-strip"><span class="wf"><b>① 第一步：商品尺寸</b><span>填要裝商品的長／寬／高（A04），刀模圖即時出來</span></span><span class="wf-arrow">→</span><span class="wf"><b>② 第二步：圖上進階調整</b><span>在 B04／B01 圖上拖金色圓點，調 R 角、黏貼邊多一點／少一點、防塵翼多一點／少一點</span></span><span class="wf-arrow">→</span><span class="wf"><b>③ 第三步：下載刀模</b><span>確定圖後在右欄 A09 下載 SVG／DXF／PDF</span></span><span>L 形人體工學版面（F/Z pattern）：左上 B04 主工作區、右上次要控制、右下 A09 下載終點、左下低頻工具；12 欄拼圖格每格（含 B04）用 ⠿ 拖到任意格位佔位、其他擠下去、原位留空，右邊／右下角拖拉放大縮小 1–12 欄，B04 下邊整條／右下角可拉高度，雙擊填滿 12 欄。</span></small><button type="button" id="pairH" title="A04 商品尺寸與 B02 立體圖左右並排">A04/B02 左右排</button><button type="button" id="pairV" title="A04 商品尺寸與 B02 立體圖上下疊排">A04/B02 上下排</button><button type="button" id="toggleB01">全寬圖 B01</button><button type="button" id="resetLayout">重置預設排列</button></div>
 <main class="board" id="tileBoard">
@@ -2103,5 +2109,337 @@ render();
 })();
 </script>
 <script>document.getElementById("toggleB01").addEventListener("click",function(){const on=document.body.classList.toggle("show-b01");this.textContent=on?"回主圖 B04":"全寬圖 B01";requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")))});</script>
+<script>
+/* ZH/EN language switch (Lai 2026-12-19): main UI text, saved choice.
+   Static labels + dynamically rendered info are translated; dieline SVG
+   labels stay bilingual as before. Original Chinese is kept per node so
+   switching back restores it exactly. */
+(function(){
+"use strict";
+var KEY="paper-box-lang";
+var DICT=[
+["郵寄盒 Mailer","Mailer"],["信封 Envelope","Envelope"],["/12欄","/12 cols"],["立體圖：現在填","3D view: entering "],["（要裝商品的尺寸）","(product size)"],["現在填","entering "],
+["薄紙盒刀模產生器","Paper Box Dieline Generator"],
+["說明：工具用途與尺寸定義（點開）","Notes: purpose and dimension definitions (open)"],
+["工作流程","Workflow"],
+["① 第一步：商品尺寸","① Step 1: Product size"],
+["填要裝商品的長／寬／高（A04），刀模圖即時出來","Enter the product L / W / H (A04); the dieline updates instantly"],
+["② 第二步：圖上進階調整","② Step 2: Adjust on the drawing"],
+["在 B04／B01 圖上拖金色圓點，調 R 角、黏貼邊多一點／少一點、防塵翼多一點／少一點","Drag the gold handles on B04 / B01 to adjust corner R, glue flap and dust flaps"],
+["③ 第三步：下載刀模","③ Step 3: Download dieline"],
+["確定圖後在右欄 A09 下載 SVG／DXF／PDF","When the drawing is right, download SVG / DXF / PDF from A09"],
+["L 形人體工學版面（F/Z pattern）：左上 B04 主工作區、右上次要控制、右下 A09 下載終點、左下低頻工具；12 欄拼圖格每格（含 B04）用 ⠿ 拖到任意格位佔位、其他擠下去、原位留空，右邊／右下角拖拉放大縮小 1–12 欄，B04 下邊整條／右下角可拉高度，雙擊填滿 12 欄。","L-shaped ergonomic layout (F/Z pattern): B04 main workspace top-left, controls top-right, A09 download bottom-right, low-frequency tools bottom-left. Drag any tile (including B04) with ⠿ to any grid slot; resize 1–12 columns from the right / bottom-right; drag B04 bottom edge for height; double-click to fill 12 columns."],
+["A04 商品尺寸與 B02 立體圖左右並排","Place A04 product size and B02 3D view side by side"],
+["A04 商品尺寸與 B02 立體圖上下疊排","Stack A04 product size above B02 3D view"],
+["A04/B02 左右排","A04/B02 side by side"],
+["A04/B02 上下排","A04/B02 stacked"],
+["全寬圖 B01","Full-width B01"],
+["回主圖 B04","Back to B04"],
+["重置預設排列","Reset layout"],
+["盒型","Box type"],
+["插舌盒","Tuck box"],
+["郵寄盒","Mailer"],
+["天地蓋盒","Lid and base"],
+["天地盒","Lid and base"],
+["枕頭盒","Pillow box"],
+["信封","Envelope"],
+["說明：盒型方向與信封（點開）","Notes: box orientation and envelope (open)"],
+["常用尺寸（商品尺寸，點了自動切到內徑，mm）","Common sizes (product size; switches to inner, mm)"],
+["A5 筆記本盒","A5 notebook box"],
+["鋼筆盒","Fountain pen box"],
+["名片／小卡","Business card / small card"],
+["明信片盒","Postcard box"],
+["C6 信封","C6 envelope"],
+["（先點信封）","(select Envelope first)"],
+["單位","Unit"],
+["尺寸單位（紙厚、kerf 固定 mm）","Dimension unit (caliper and kerf stay in mm)"],
+["公釐","millimetre"],
+["公分","centimetre"],
+["內徑／外徑","Inner / Outer"],
+["內徑（商品尺寸）","Inner (product size)"],
+["內徑＝商品尺寸","Inner = product size"],
+["內徑＝含紙最外尺寸","Outer = outermost size incl. paper"],
+["外徑＝含紙最外尺寸","Outer = outermost size incl. paper"],
+["含紙尺寸","incl. paper"],
+["商品尺寸","Product size"],
+["；好裝每邊 +0.5–1mm。","; add 0.5–1 mm per side for an easy fit."],
+["；內徑自動換算。","; inner size is converted automatically."],
+["① 第一步","① Step 1"],
+["② 第二步","② Step 2"],
+["③ 確定圖後","③ After checking"],
+["商品尺寸 L／W／H","Product size L / W / H"],
+["先填要裝商品的長、寬、高。","Enter the product length, width and height first."],
+["填完不用按確認，左上刀模圖會即時出來；點欄位時 B02 立體圖會亮起對應位置。","No confirm button needed; the dieline updates instantly. Clicking a field highlights it in the B02 3D view."],
+["說明：立體圖與雙刀模圖（點開）","Notes: 3D view and dual dielines (open)"],
+["L 正面寬／長","L front width / length"],
+["L 正面寬","L front width"],
+["W 厚度／深","W thickness / depth"],
+["W 深／寬","W depth / width"],
+["H 正面高","H front height"],
+["正面寬","front width"],
+["換算結果","Converted sizes"],
+["基本參數","Basic parameters"],
+["黏貼邊寬","Glue flap width"],
+["（mm，尾端斜切見下方參數）","(mm; end taper below)"],
+["，尾端斜切見下方參數","; end taper below"],
+["出血 bleed","Bleed"],
+["出血","Bleed"],
+["（mm，小面板自動縮）","(mm; auto-reduced on small panels)"],
+["，小面板自動縮","; auto-reduced on small panels"],
+["絲向","Grain direction"],
+["直絲（平行盒高）","Long grain (parallel to box height)"],
+["橫絲（平行展開寬）","Short grain (parallel to flat width)"],
+["進階參數（也可直接在圖上拖）","Advanced parameters (or drag on the drawing)"],
+["圖形出來後再調整：","Adjust after the drawing appears: "],
+["R 角、黏貼邊多一點／少一點、防塵翼多一點／少一點","corner R, glue flap size, dust flap size"],
+["。優先在 B04／B01 圖上拖金色圓點；這裡是數字欄備用，兩邊會同步。",". Prefer dragging the gold handles on B04 / B01; these fields are a synced backup."],
+["斜切與圓角（空白 = auto 自動，填了照填的；小尺寸固定 mm，不跟 cm 切換）","Taper and corner radius (blank = auto; small sizes stay in mm)"],
+["GLUE 黏貼邊角度（°，插舌盒；90=直邊）","GLUE flap angle (°, tuck box; 90 = straight)"],
+["auto 85（尾端大一點）","auto 85 (wider end)"],
+["GLUE 尾端斜切 %（舊參數，填了覆寫角度；郵寄／枕頭盒）","GLUE end taper % (legacy; overrides angle; mailer / pillow)"],
+["空白用角度 85","blank = angle 85"],
+["TUCK 插舌深度（mm，只影響插舌盒）","TUCK flap depth (mm, tuck box only)"],
+["TUCK 拇指孔寬 thumb hole（mm，0=無，只影響插舌盒）","TUCK thumb hole width (mm, 0 = none, tuck box only)"],
+["TUCK 插舌每邊間隙（mm，舌比面板每邊窄；auto=紙厚）","TUCK clearance per side (mm; auto = caliper)"],
+["auto（紙厚）","auto (caliper)"],
+["TUCK 插舌尾端圓角半徑（mm，真圓弧，0=尖角）","TUCK end corner radius (mm, true arc, 0 = sharp)"],
+["auto（小圓角，依舌深）","auto (small radius by flap depth)"],
+["DUST 防塵翼深度（mm，空白=auto；上限正面寬 L/2−間隙）","DUST flap depth (mm, blank = auto; max L/2 − gap)"],
+["auto（L/2−間隙）","auto (L/2 − gap)"],
+["DUST 防塵翼轉角斜切（mm，梯形讓位基準）","DUST corner relief (mm, trapezoid reference)"],
+["MAILER 蓋片重疊 overlap（mm，蓋片跨過厚度後蓋住正面的深度，只影響郵寄盒）","MAILER cover overlap (mm past the thickness, mailer only)"],
+["auto（依正面高）","auto (by front height)"],
+["MAILER 拇指孔寬 thumb hole（mm，0=無，只影響郵寄盒）","MAILER thumb hole width (mm, 0 = none, mailer only)"],
+["MAILER 蓋片角度 flap angle（°，90=直邊，只影響郵寄盒）","MAILER flap angle (°, 90 = straight, mailer only)"],
+["MAILER 防塵翼寬 dust flap size（mm，背面兩側黏貼翼，只影響郵寄盒）","MAILER dust flap size (mm, back side flaps, mailer only)"],
+["auto（依厚度）","auto (by thickness)"],
+["MAILER 防塵翼角度 dust flap angle（°，90=直邊，只影響郵寄盒）","MAILER dust flap angle (°, 90 = straight, mailer only)"],
+["MAILER 蓋片圓角 R（mm，真圓弧，0=尖角，只影響郵寄盒）","MAILER cover corner R (mm, true arc, 0 = sharp, mailer only)"],
+["天地盒下盒牆高（mm，空白=auto，只影響天地盒）","Base wall height (mm, blank = auto, lid-and-base only)"],
+["天地盒上蓋牆高（mm，空白=auto，只影響天地盒）","Lid wall height (mm, blank = auto, lid-and-base only)"],
+["ENVELOPE 重疊 overlap（mm，封口蓋與底蓋重疊，只影響信封）","ENVELOPE overlap (mm, envelope only)"],
+["ENVELOPE 圓角半徑 corner radius（mm，0=尖角，只影響信封）","ENVELOPE corner radius (mm, 0 = sharp, envelope only)"],
+["ENVELOPE 省紙斜放（紙張排模／Beambox）","ENVELOPE diagonal nesting (sheet / Beambox)"],
+["自動斜放省紙（找最佳角度）","Auto diagonal (best angle)"],
+["不斜放（正放）","No diagonal (upright)"],
+["目前實際參數值（點開）","Current effective values (open)"],
+["紙張排模","Sheet nesting"],
+["紙張排模（一張紙排幾模，點規格；直＝直式、橫＝橫式）","Sheet nesting (copies per sheet; portrait / landscape)"],
+["A4 直","A4 portrait"],
+["A4 橫","A4 landscape"],
+["A3 直","A3 portrait"],
+["A3 橫","A3 landscape"],
+["SRA3 直","SRA3 portrait"],
+["SRA3 橫","SRA3 landscape"],
+["自訂尺寸","Custom size"],
+["自訂紙寬（mm）","Custom sheet width (mm)"],
+["自訂紙高（mm）","Custom sheet height (mm)"],
+["紙邊距（mm，四邊）","Sheet margin (mm, all sides)"],
+["模與模間距（mm）","Gap between copies (mm)"],
+["下載紙張排模 SVG（排滿一張）","Download nested sheet SVG (full sheet)"],
+["說明：紙張排模與絲向（點開）","Notes: sheet nesting and grain (open)"],
+["下載刀模","Download dieline"],
+["圖確定了就在這裡下載，不用再往下找；A09 預設排在右下下載終點，照 F/Z 視線最後到達。","Download here once the drawing is right; A09 sits at the bottom-right end of the F/Z scan path."],
+["下載 SVG 刀模","Download SVG dieline"],
+["下載 DXF 刀模","Download DXF dieline"],
+["下載 PDF 刀模","Download PDF dieline"],
+["列印 A4 討論圖","Print A4 discussion sheet"],
+["SVG／DXF 參考圖層 TEXT＋DIM（標籤、尺寸標註、圖框、標題欄）","SVG / DXF reference layers TEXT + DIM (labels, dimensions, frame, title block)"],
+["預設保留 TEXT 中英文說明圖層（灰色，可見）：Beam Studio 看得到圖層，雷射前點眼睛關掉就不加工；DIM 隱藏","Keep TEXT bilingual notes layer visible (grey): hide it in Beam Studio before lasering; DIM hidden"],
+["關閉：TEXT 中英文說明＋DIM 都隱藏，Beambox 匯入不加工（但 Beam Studio 會丟掉隱藏圖層、看不到說明）","Off: hide TEXT + DIM (Beam Studio drops hidden layers, notes not visible)"],
+["顯示 TEXT 中英文說明＋DIM 尺寸標註（看圖用，雷射前請在 Beam Studio 關掉 TEXT／DIM）","Show TEXT notes + DIM dimensions (viewing; hide before lasering)"],
+["說明：SVG／DXF／PDF 圖層與 Beam Studio 匯入（點開）","Notes: SVG / DXF / PDF layers and Beam Studio import (open)"],
+["Beambox 生產","Beambox production"],
+["說明：Beambox 生產檔圖層（點開）","Notes: Beambox production layers (open)"],
+["生產套數（套，數量不是尺寸）","Production quantity (sets, not a size)"],
+["邊距 margin","Margin"],
+["（mm，四邊）","(mm, all sides)"],
+["，四邊"," , all sides"],
+["件與件間距","Gap between pieces"],
+["切縫 kerf（mm，空白=0 不補償）","Kerf (mm, blank = 0, no compensation)"],
+["先試切量測，如 0.15","test-cut and measure, e.g. 0.15"],
+["摺線處理","Crease handling"],
+["SCORE 刻痕（推薦，先試功率）","SCORE crease (recommended; test power first)"],
+["PERF 虛線切（易撕裂，慎用）","PERF dashed cut (tear risk, use with care)"],
+["GUIDE 只參考不加工","GUIDE reference only"],
+["排版旋轉","Layout rotation"],
+["不旋轉（保絲向）","No rotation (keep grain)"],
+["可旋轉 90°（絲向會變）","Allow 90° rotation (grain changes)"],
+["說明：kerf 切縫補償量法（點開）","Notes: measuring kerf compensation (open)"],
+["說明：Beam Studio 匯入與加工順序（點開）","Notes: Beam Studio import and job order (open)"],
+["注意：先試摺，再量產（點開）","Caution: test-fold before production (open)"],
+["注意","Caution"],
+["全寬刀模圖","Full-width dieline"],
+["主刀模圖","Main dieline"],
+["CAD 刀模圖（看圖／印刷）","CAD dieline (view / print)"],
+["Beambox 生產排版","Beambox production layout"],
+["紙張排模預覽","Sheet nesting preview"],
+["CUT 切割線（粗實線）","CUT cut line (thick solid)"],
+["CREASE 摺線（虛線）","CREASE crease (dashed)"],
+["BLEED 出血（點劃線）","BLEED bleed (dash-dot)"],
+["GLUE 黏貼邊（剖面線）","GLUE glue flap (hatch)"],
+["DIM 尺寸標註（mm）","DIM dimensions (mm)"],
+["第二步在這張圖上調整：","Step 2, adjust on this drawing: "],
+["尺寸照 CAD 工業標準標註（DIM 尺寸線、箭頭、延伸線、分段標註、總尺寸、R 標示），數字可直接點選手填，拖金色圓點也可調整；所看到就是所修改的。","CAD-standard dimensioning (dimension lines, arrows, extension lines, segment and overall sizes, R marks). Click a number to type, or drag the gold handles; what you see is what you edit."],
+["立體圖：現在填內徑（商品尺寸）L／W／H","3D view: entering inner (product) L / W / H"],
+["立體圖","3D view"],
+["正面","Front"],
+["點 ","Click "],
+[" 欄位，或點圖上的尺寸線，這裡會亮起對應位置"," field, or a dimension line on the drawing, to highlight it here"],
+["紙厚 caliper（六個選項：前五個預設，第六個自填；選了立即連動）","Caliper (six options: five presets, sixth is custom; applies instantly)"],
+["紙厚","Caliper"],
+["UCCU Paper 厚磅","UCCU Paper heavy"],
+["紙厚 12 條","12 pt"],
+["紙厚 16 條","16 pt"],
+["紙厚 20 條","20 pt"],
+["條","pt"],
+["（0.635mm，預設）","(0.635mm, default)"],
+["自填紙厚（填條或 mm）","Custom caliper (pt or mm)"],
+["說明：紙厚條數 caliper（點開）","Notes: caliper points (open)"],
+["第六個自填紙厚（前五個預設時鎖定，選第六個才可填）","Custom caliper (locked unless option 6 is selected)"],
+["紙厚（條 / pt / mil）","Caliper (pt / mil)"],
+["紙厚（mm）","Caliper (mm)"],
+["25（UCCU 厚磅預設）","25 (UCCU heavy default)"],
+["0.635（UCCU 厚磅預設）","0.635 (UCCU heavy default)"],
+["薄紙盒刀模產生器（試作版）・純前端計算，尺寸不送伺服器・盒型：","Paper Box Dieline Generator (prototype) · runs entirely in your browser, sizes never leave your device · Box types: "],
+["／郵寄盒 Mailer／天地蓋盒／枕頭盒／信封 Envelope・iPaper 生產機 FLUX Beambox（400×375mm）生產模式已內建；正式量產前先試切試摺，校 kerf 與 SCORE 功率。"," / Mailer / Lid and base / Pillow box / Envelope · FLUX Beambox (400×375mm) production mode built in; test-cut and test-fold before production, calibrate kerf and SCORE power."],
+["目前紙厚","Current caliper"],
+["，已連動內外徑、摺線距、梯形、防呆、排模與下載。",", linked to inner/outer sizes, crease spacing, trapezoids, guards, nesting and downloads."],
+["外徑太小：扣掉兩邊紙厚後內徑變成 0 或負數，加大外徑或改薄紙。","Outer size too small: inner size becomes zero or negative after subtracting caliper; increase outer size or use thinner paper."],
+["內徑要大於 0。","Inner size must be greater than 0."],
+["（商品尺寸／要裝商品）","(product size)"],
+["（含紙最外）","(outermost, incl. paper)"],
+["摺線距","Crease spacing"],
+["小面板自動縮：原設定","small panel auto-reduced: set "],
+["，最小面板"," , smallest panel "],
+["，上限＝最小面板/6，避免 BLEED 重疊"," , max = smallest panel/6 to avoid BLEED overlap"],
+["（下載檔單位 mm，凹口出血已聯集去重疊不交叉）","(downloads in mm; notch bleed is unioned, no crossings)"],
+["刀模說明（點開）","Dieline notes (open)"],
+["防塵翼深已夾到上限","Dust flap depth clamped to max "],
+["（兩邊加起來要小於正面寬）","(both sides must sum to less than front width)"],
+["插舌深已夾到上限","Tuck depth clamped to max "],
+["（不能超過盒高）","(must not exceed box height)"],
+["黏貼邊寬已夾到上限","Glue flap width clamped to max "],
+["（不能比側面寬）","(must not exceed side width)"],
+["拇指孔已夾到上限","Thumb hole clamped to max "],
+["圓角 R 已夾到上限","Corner R clamped to max "],
+["（不能超過舌深/舌寬一半）","(must not exceed flap depth / half flap width)"],
+["黏貼角度已夾到下限","Glue angle clamped to min "],
+["（尾端不能斜到消失）","(end must not taper away)"],
+["防呆：","Guard: "],
+["物理上限（間隙","Physical limits (gap "],
+["）：防塵翼深 ≤","): dust depth ≤"],
+["、插舌深 ≤"," , tuck depth ≤"],
+["、黏貼邊寬 ≤"," , glue width ≤"],
+["、拇指孔 ≤"," , thumb hole ≤"],
+["目前實際值（iPaper 插舌盒預設）：","Current effective values (iPaper tuck defaults): "],
+["GLUE 角度","GLUE angle"],
+["每邊內縮","inset per side "],
+["TUCK 深","TUCK depth"],
+["拇指孔","Thumb hole"],
+["TUCK 每邊間隙","TUCK clearance per side"],
+["肩部梯形缺口深","Shoulder trapezoid notch depth"],
+["（2×紙厚）","(2× caliper)"],
+["TUCK 真圓弧","TUCK true arc"],
+["DUST 深","DUST depth"],
+["DUST 轉角斜切","DUST corner relief"],
+["（梯形讓位）","(trapezoid relief)"],
+["空白=auto，填 0=無拇指孔／尖角；","Blank = auto, 0 = no thumb hole / sharp corner; "],
+["TUCK／DUST／GLUE 角度只影響插舌盒，舊 GLUE % 填了覆寫角度並影響郵寄盒黏耳／枕頭盒；","TUCK / DUST / GLUE angle affect the tuck box only; legacy GLUE % overrides angle and affects mailer / pillow glue ears; "],
+["MAILER 蓋片深","MAILER cover depth"],
+["（厚度+overlap","(thickness + overlap "],
+["+紙厚彎折）"," + caliper bends)"],
+["防塵翼寬","Dust flap width"],
+["，只影響郵寄盒；"," , mailer only; "],
+["天地盒牆高下盒","Lid-and-base wall, base "],
+["／上蓋"," / lid "],
+["省紙斜放","Diagonal nesting"],
+["，只影響信封。"," , envelope only."],
+["自動","Auto"],
+["手填","Manual"],
+["上下拖拉調整","Drag vertically to adjust "],
+[" 圖高"," drawing height"],
+["上下拖拉調整圖高（整條下邊可抓）","Drag vertically to adjust drawing height (whole bottom edge)"],
+["內徑","Inner"],
+["外徑","Outer"],
+["黏貼邊","Glue flap"],
+["防塵翼","Dust flap"],
+["插舌","Tuck flap"],
+["蓋片","Cover flap"],
+["側面","Side"],
+["背面","Back"],
+["上蓋","Lid"],
+["下蓋","Base"],
+["下盒","Base"],
+["牆高","Wall height"],
+["厚度","Thickness"],
+["深","Depth"],
+["高","Height"],
+["寬","Width"],
+["長","Length"]
+];
+DICT.sort(function(a,b){return b[0].length-a[0].length});
+var lang="zh",applying=false;
+try{lang=localStorage.getItem(KEY)==="en"?"en":"zh"}catch(e){}
+var origText=new WeakMap(),origAttr=new WeakMap(),tracked=new Set();
+function tr(s){var out=s;for(var i=0;i<DICT.length;i++){if(out.indexOf(DICT[i][0])>=0)out=out.split(DICT[i][0]).join(DICT[i][1])}return out}
+function skip(el){return !el||el.closest("#langSwitch,#preview,#preview2,script,style")}
+function applyNode(node){
+ if(node.nodeType===3){
+  if(skip(node.parentElement))return;
+  var cur=node.nodeValue;
+  if(!origText.has(node)||(cur!==origText.get(node)&&cur!==tr(origText.get(node))))origText.set(node,cur);
+  tracked.add(node);
+  var want=lang==="en"?tr(origText.get(node)):origText.get(node);
+  if(cur!==want)node.nodeValue=want;
+  return;
+ }
+ if(node.nodeType!==1||skip(node))return;
+ ["placeholder","title","aria-label"].forEach(function(a){
+  if(!node.hasAttribute||!node.hasAttribute(a))return;
+  var cur=node.getAttribute(a),rec=origAttr.get(node)||{};
+  if(!(a in rec)||(cur!==rec[a]&&cur!==tr(rec[a])))rec[a]=cur;
+  origAttr.set(node,rec);tracked.add(node);
+  var want=lang==="en"?tr(rec[a]):rec[a];
+  if(cur!==want)node.setAttribute(a,want);
+ });
+ var w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+ var texts=[];while(w.nextNode())texts.push(w.currentNode);
+ texts.forEach(applyNode);
+ node.querySelectorAll&&node.querySelectorAll("[placeholder],[title],[aria-label]").forEach(function(el){if(!skip(el))applyNode(el)});
+}
+function applyAll(){
+ applying=true;
+ try{applyNode(document.body)}finally{applying=false}
+ document.documentElement.lang=lang==="en"?"en":"zh-Hant";
+ document.title=lang==="en"?"Paper Box Dieline Generator｜薄紙盒刀模產生器":"薄紙盒刀模產生器｜Paper Box Dieline";
+ document.querySelectorAll("#langSwitch button").forEach(function(b){
+  var on=b.dataset.lang===lang;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+ });
+}
+function setLang(next,save){
+ lang=next==="en"?"en":"zh";
+ if(save!==false){try{localStorage.setItem(KEY,lang)}catch(e){}}
+ applyAll();
+}
+document.querySelectorAll("#langSwitch button").forEach(function(b){
+ b.addEventListener("click",function(){setLang(b.dataset.lang,true)});
+});
+var obs=new MutationObserver(function(muts){
+ if(applying)return;
+ applying=true;
+ try{
+  muts.forEach(function(m){
+   if(m.type==="characterData")applyNode(m.target);
+   else if(m.type==="attributes")applyNode(m.target);
+   else m.addedNodes.forEach(applyNode);
+  });
+ }finally{applying=false}
+});
+obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]});
+window.paperBoxSetLang=setLang;
+setLang(lang,false);
+})();
+</script>
 <div id="printSheet" aria-hidden="true"></div>
 </body></html>
