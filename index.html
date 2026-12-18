@@ -12,7 +12,7 @@ main{max-width:1180px;margin:0 auto;padding:18px;display:grid;grid-template-colu
 .card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--ink);padding:16px}
 h2{font-family:"Noto Serif TC",serif;font-size:19px;margin:4px 0 12px}
 label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input,select{width:100%;padding:9px;border:1px solid var(--line);font-size:16px;background:#fff}
+input,select{width:100%;padding:9px;border:1px solid var(--line);font-size:16px;background:#fff}input:disabled{background:#e8e2d4;color:#9a917e;cursor:not-allowed;opacity:.65}label.disabled{opacity:.55}
 .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .types button{padding:11px 6px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px}
@@ -66,7 +66,7 @@ small{color:var(--muted);line-height:1.6}footer{max-width:1180px;margin:auto;pad
 <button data-t="lidbase">天地蓋盒</button><button data-t="pillow">枕頭盒</button>
 <button data-t="envelope">信封 Envelope</button>
 </div>
-<p><small>方向：插舌／枕頭盒 L=正面寬、W=深、H=高；郵寄盒 L=袋口長、W=袋身深、H=厚度（牆高）；天地蓋平放時 L=長、W=寬、H=盒高，數字自己對應填。郵寄盒是厚信封式（Templatemaker mailer）：裝卡片、種子包、照片等扁平但有厚度的東西，蓋片蓋下用膠帶封口。信封（Templatemaker envelope）只填 <b>W 信封寬 × H 信封高</b>（L 不使用），overlap 是封口蓋與底蓋重疊量、overlap 預設 12.5mm、圓角預設 R7 只倒四個翼尖；左右三角翼深 W/2、上下五邊形翼深 H/2+overlap；紙張排模／Beambox 會自動斜放省紙。</small></p><label>常用尺寸（點了自動切到外徑，mm）</label>
+<p><small>方向：插舌／枕頭盒 L=正面寬、W=深、H=高；郵寄盒 L=袋口長、W=袋身深、H=厚度（牆高）；天地蓋平放時 L=長、W=寬、H=盒高，數字自己對應填。郵寄盒是厚信封式（Templatemaker mailer）：裝卡片、種子包、照片等扁平但有厚度的東西，蓋片蓋下用膠帶封口。信封（Templatemaker envelope）只填 <b>W 信封寬 × H 信封高</b>（信封是薄的，L 欄灰掉不能填），overlap 是封口蓋與底蓋重疊量、overlap 預設 12.5mm、圓角預設 R7 只倒四個翼尖；左右三角翼深 W/2、上下五邊形翼深 H/2+overlap；紙張排模／Beambox 會自動斜放省紙。</small></p><label>常用尺寸（點了自動切到外徑，mm）</label>
 <div class="presets">
 <button data-p="155,30,215">A5 筆記本盒 155×30×215 mm</button>
 <button data-p="175,25,55">鋼筆盒 175×25×55 mm</button>
@@ -761,8 +761,9 @@ function syncLwh(){const pre=mode==="inner"?"內徑":"外徑",v=id=>{const x=par
  $("lwhValL").textContent=`L 正面寬 ${v("L")} ${unit}`;
  $("lwhValW").textContent=`W 深 ${v("W")} ${unit}`;
  $("lwhValH").textContent=`H 高 ${v("H")} ${unit}`}
-function syncLabels(){const pre=mode==="inner"?"內徑":"外徑";
- if(type==="envelope"){$("labL").textContent=`L（信封不使用，${unit}）`;$("labW").textContent=`${pre} W（信封寬，${unit}）`;$("labH").textContent=`${pre} H（信封高，${unit}）`}
+function syncLabels(){const pre=mode==="inner"?"內徑":"外徑",env=type==="envelope";
+ $("L").disabled=env;$("L").title=env?"信封是薄的，只填 W×H，L 不能填":"";$("labL").classList.toggle("disabled",env);
+ if(env){$("labL").textContent=`L（信封不使用，不能填，${unit}）`;$("labW").textContent=`${pre} W（信封寬，${unit}）`;$("labH").textContent=`${pre} H（信封高，${unit}）`}
  else{$("labL").textContent=`${pre} L（正面寬，${unit}）`;$("labW").textContent=`${pre} W（深，${unit}）`;$("labH").textContent=`${pre} H（高，${unit}）`}}
 function render(){syncTPresets();syncLwh();syncLabels();const o=opts();
  {const fp=flapParams(o),au=b=>b?"auto":"自填";
