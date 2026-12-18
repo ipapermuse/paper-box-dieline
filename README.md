@@ -8,7 +8,7 @@
 
 ## 功能
 
-盒型 4 種：插舌盒、抽屜盒（外套＋內抽屜）、天地蓋盒、枕頭盒。
+盒型 4 種：插舌盒、郵寄盒 Mailer（厚信封式）、天地蓋盒、枕頭盒。
 
 - 先選內徑或外徑再填 L / W / H，單位 mm / cm 可切換，附 LWH 立體圖
   - 內徑＝要裝的東西／盒內空間；外徑＝含紙最外面的尺寸
@@ -51,7 +51,7 @@ Live demo: https://paper-box.ipaper.workers.dev/
 
 Made by iPaper (Taichung, Taiwan), open-sourced under the MIT License.
 
-Box types: tuck-end, drawer (sleeve + tray), lid-and-base, pillow box.
+Box types: tuck-end, mailer (thick envelope), lid-and-base, pillow box.
 
 - Inner or outer dimensions (L/W/H, mm/cm), caliper in points (pt/mil) or mm
 - Glue flap tail tapered 5%, adjustable flap chamfer / tuck clearance / tuck corner radius
