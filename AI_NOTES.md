@@ -12,21 +12,21 @@ Repo 是公開的，預設分支 `main`，未登入可讀，不需要 zip。
 - CHANGELOG raw：https://raw.githubusercontent.com/ipapermuse/paper-box-dieline/main/CHANGELOG.md
 - 主程式 raw：https://raw.githubusercontent.com/ipapermuse/paper-box-dieline/main/index.html
 - 整包下載：https://github.com/ipapermuse/paper-box-dieline/archive/refs/heads/main.zip
-- 線上版：https://paper-box.ipaper.workers.dev/
+- 線上版：
 
 固定版本連結：把 raw 連結裡的 `main` 換成 commit SHA，就是永久版，不吃快取。例如上一版 12 欄自由格位拼圖 commit `6d58531288ac13f89c58d653b5f40d1aa43b5993`：
 
 - https://raw.githubusercontent.com/ipapermuse/paper-box-dieline/6d58531288ac13f89c58d653b5f40d1aa43b5993/index.html
 - https://github.com/ipapermuse/paper-box-dieline/commit/6d58531288ac13f89c58d653b5f40d1aa43b5993
 
-檢視某一版時，請用 Lai 給的 commit SHA 組固定連結，重新讀取，不要用舊快取。Clone 後更新只要 `git pull`。
+檢視某一版時，請用 owner 給的 commit SHA 組固定連結，重新讀取，不要用舊快取。Clone 後更新只要 `git pull`。
 
 ## 這工具裝什麼、做什麼結構
 
-- 使用者 Lai，台中 iPaper 獨立書店；盒子裝 iPaper 自製文創：筆記本、書籤、卡片等，內徑就是商品尺寸。
+- 使用者 owner， 獨立書店；盒子裝 自製文創：筆記本、書籤、卡片等，內徑就是商品尺寸。
 - 生產機 FLUX Beambox 40W CO2，工作區 400×375mm；也輸出印刷刀模 SVG／DXF／PDF。
-- 盒型 5 種：插舌盒（優先、最完整）、郵寄盒 Mailer、天地蓋盒、枕頭盒、信封 Envelope。抽屜盒已依 Lai 指示移除，不要建議加回。
-- 原則：先 Lai 用得滿意，再做通用版本。Templatemaker 只參考成熟幾何，本工具專給 iPaper 與 Beambox，保留內徑＝商品尺寸、UCCU 紙厚條數、Beambox 圖層生產。
+- 盒型 5 種：插舌盒（優先、最完整）、郵寄盒 Mailer、天地蓋盒、枕頭盒、信封 Envelope。抽屜盒已依 owner 指示移除，不要建議加回。
+- 原則：先 owner 用得滿意，再做通用版本。Templatemaker 只參考成熟幾何，本工具專給 Beambox，保留內徑＝商品尺寸、UCCU 紙厚條數、Beambox 圖層生產。
 
 ## 檔案地圖
 
@@ -34,7 +34,7 @@ Repo 是公開的，預設分支 `main`，未登入可讀，不需要 zip。
 - `README.md`：目前功能與規格，短版。
 - `AI_NOTES.md`：本檔，給 AI 的地圖與檢視清單。
 - `CHANGELOG.md`：逐日修改紀錄、決策原因、驗證證據、備份檔名、未驗證事項。README 太長拆出來的歷史都在這裡。
-- `LICENSE`：MIT，Copyright (c) 2026 iPaper。
+- `LICENSE`：MIT，Copyright (c) 2026 ipaper@muse.ai。
 - `samples/`：32 個範例刀模。檔名規則：`paper-box-<盒型>-inner<尺寸>-t<條數>pt-<版本>.svg` 是 CAD 刀模；`beambox-...svg` 是 Beambox 生產檔（CUT／SCORE、無文字）；`插舌盒150x60x100-CAD刀模.svg/.dxf/.pdf` 是 CAD 工業標準範例；envelope／mailer／lidbase／tuck 字樣對應盒型，inner 後數字是內徑，t9pt／t25pt 是紙厚條數。
 
 ## index.html 幾何核心段落
@@ -57,7 +57,7 @@ Repo 是公開的，預設分支 `main`，未登入可讀，不需要 zip。
 
 第二個 script 是界面與輸出，檢視時分清幾何與呈現：
 
-- `opts()`：讀欄位組參數，出血上限＝最小面板/6、下限 0.5mm，小面板自動縮出血並標 auto。
+- `opts`：讀欄位組參數，出血上限＝最小面板/6、下限 0.5mm，小面板自動縮出血並標 auto。
 - `offsetPoly`／`cleanOffset`：出血與 kerf 外輪廓偏移，聯集去自交只留外環。
 - `hatchSegs`：GLUE 45 度剖面線直接算線段，不用 clipPath。
 - `dimGeometry`／`dustDimExtra`：CAD 尺寸線、箭頭、延伸線、分段鏈、防塵翼獨立尺寸線。
