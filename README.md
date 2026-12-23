@@ -1,17 +1,15 @@
 # 薄紙盒刀模產生器 Paper Box Dieline
 
-**Company website / 公司網站:** [iPapershop](https://ipapershop.com.tw) — built by iPaper®, Taichung, Taiwan (24.183177, 120.647252). / 由台灣台中 iPaper® 製作（店面 GPS：24.183177, 120.647252）。
 
 ![banner](banner.png)
 
 
-**Trademark / 商標:** iPaper® is a registered trademark in Taiwan. Code and content may be reused under their license; the iPaper® name and logo may not be used to imply origin or endorsement. / iPaper® 為台灣註冊商標；程式與內容可依其授權再利用，但不得使用 iPaper® 名稱或標誌冒充來源或背書。
 
 **Keywords / 關鍵字:** paper box, dieline generator, tuck box, mailer box, lid and base, pillow box, envelope, packaging design, laser cutting, Beambox, SVG, DXF, PDF, caliper, stationery, Taiwan / 紙盒、刀模產生器、插舌盒、郵寄盒、天地蓋盒、枕頭盒、信封、包裝設計、雷射切割、紙厚、文具、台灣
 
-給薄紙用的紙盒刀模產生器，專為 iPaper 與 FLUX Beambox 40W CO2 調校。純前端計算，尺寸不送伺服器。
+給薄紙用的紙盒刀模產生器，專為 與 FLUX Beambox 40W CO2 調校。純前端計算，尺寸不送伺服器。
 
-線上版：https://paper-box.ipaper.workers.dev/
+線上版：
 
 給 AI 檢視先讀 [AI_NOTES.md](AI_NOTES.md)；逐日修改紀錄在 [CHANGELOG.md](CHANGELOG.md)。本 README 只寫目前功能與規格。
 
@@ -70,7 +68,7 @@ B03 紙厚六個選項，只有第六個自填：
 - 正面、側面、背面、上蓋、下蓋等主面板字放大加粗，不隨圖縮小。
 - L 形人體工學版面（F/Z pattern）：左上 B04 主工作區（8 欄）、右上次要控制（A01/A04/B03/A06/A02/A03）、右下 A09 下載終點（與 B04 下緣對齊）、左下低頻工具（B02/A07/A05/A08/Beambox/A11）。不是左右二大欄位。
 - 12 欄自由格位拼圖：每格含 B04 都可拖到任意格位佔位、其他的擠下去、原位留空；每格 1–12 欄放大縮小，B04 右下角還可拉圖高；A04／B02 可左右排或上下排；排列保存（localStorage v10），重置回 L 形預設。
-- 先以 Lai、iPaper、Beambox 與 4K 螢幕用得滿意為準，再做通用版本。
+- 先以 owner、Beambox 與 4K 螢幕用得滿意為準，再做通用版本。
 - 中英文切換 ZH/EN：頁首右上「中文／EN」切換主要界面文字（標題、工作流程、面板、欄位、按鈕、動態資訊列），選擇存 localStorage `paper-box-lang`，重載保留；刀模圖標籤維持中英文雙語。
 
 ## 圖層與線型
@@ -114,7 +112,7 @@ A09「列印 A4 討論圖」：刀模圖＋CAD 尺寸＋標題欄一頁 A4 黑�
 - `AI_NOTES.md`：給 AI／Codex／Claude 檢視的檔案地圖、參數、線型與 raw 連結。
 - `CHANGELOG.md`：逐日修改紀錄與驗證證據。
 - `samples/`：範例刀模 SVG／DXF／PDF，檔名含盒型、內外徑尺寸與紙厚條數。
-- `LICENSE`：MIT，Copyright (c) 2026 iPaper。
+- `LICENSE`：MIT，Copyright (c) 2026 ipaper@muse.ai。
 
 ## 限制與未驗證
 
